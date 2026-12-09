@@ -119,6 +119,14 @@ header .sub{max-width:640px;margin:0 auto}
 .how li::before{content:counter(s);position:absolute;left:14px;top:13px;width:26px;height:26px;border-radius:50%;background:#fff;color:#000;font-weight:700;display:grid;place-items:center;font-size:14px;box-shadow:0 0 8px rgba(255,255,255,.6)}
 .how b{display:block;font-size:15px;margin-bottom:2px}
 .how span{color:#9a9a9a;font-size:13px;line-height:1.45;display:block}
+.intro{max-width:780px!important;margin:10px auto 0!important}
+.kicker{margin:30px 0 30px!important}
+.intro .lead{font-size:clamp(20px,2.4vw,26px)!important;line-height:1.45!important;font-weight:500;letter-spacing:-.01em;margin:0 0 26px!important;text-shadow:none!important}
+.intro .lead span{display:block}
+.intro .lead span:last-child{color:#fff;font-weight:700}
+.intro .lead span:not(:last-child){color:#d9d9d9}
+.intro .sub{font-size:16.5px!important;line-height:1.75!important;max-width:620px!important;color:#a8a8a8!important;margin:0 auto 32px!important}
+@media(max-width:600px){.kicker{display:block!important;text-align:center;line-height:1.3!important}.kicker .sym{display:inline-block!important;margin-left:8px;vertical-align:-2px}}
 .intro .close{display:inline-block;margin:0 auto 14px;padding:8px 18px;border:1px solid #fff;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.3px;box-shadow:0 0 10px rgba(255,255,255,.3)}
 .intro .tagline{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#cfcfcf;margin:0 0 22px}
 #acct{display:inline-flex;align-items:center;gap:10px}#who{display:inline-flex;align-items:center;gap:8px;color:#cfcfcf;font-size:14px}#who img{width:28px;height:28px;border-radius:50%;border:1px solid #fff}#who button{background:none;border:0;color:#9a9a9a;text-decoration:underline;cursor:pointer;font-size:13px}
@@ -150,7 +158,7 @@ footer .sym{width:12px;height:12px}
   <div class="brand"><h1 class="logo mr" role="img" aria-label="Moore Radio"></h1></div>
   <div class="kicker">ROCKSTAR RADIO SUBMISSIONS<i class="sym"></i></div>
   <div class="intro">
-<p class="lead">Over 450 independent artists. More than 500 submissions. One place to discover new music.</p>
+<p class="lead"><span>Over 450 independent artists.</span><span>More than 500 submissions.</span><span>One place to discover new music.</span></p>
 <p class="sub">Tune into a station and explore 60-second previews inspired by the radio experience in Vice City. Discover your next favorite artist, stream their music, and support independent talent.</p>
 <p class="close">Submissions close December 18, 2026.</p>
 <p class="tagline">Discover new music. Support independent artists. Stay tuned.</p>
