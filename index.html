@@ -127,6 +127,8 @@ header .sub{max-width:640px;margin:0 auto}
 .intro .lead span:not(:last-child){color:#d9d9d9}
 .intro .sub{font-size:16.5px!important;line-height:1.75!important;max-width:620px!important;color:#a8a8a8!important;margin:0 auto 32px!important}
 @media(max-width:600px){.kicker{display:block!important;text-align:center;line-height:1.3!important}.kicker .sym{display:inline-block!important;margin-left:8px;vertical-align:-2px}}
+.dial{position:sticky!important;top:var(--ph,100px)!important;z-index:6!important;background:#000!important}
+.bar{position:relative;z-index:1}
 .intro .close{display:inline-block;margin:0 auto 14px;padding:8px 18px;border:1px solid #fff;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.3px;box-shadow:0 0 10px rgba(255,255,255,.3)}
 .intro .tagline{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#cfcfcf;margin:0 0 22px}
 #acct{display:inline-flex;align-items:center;gap:10px}#who{display:inline-flex;align-items:center;gap:8px;color:#cfcfcf;font-size:14px}#who img{width:28px;height:28px;border-radius:50%;border:1px solid #fff}#who button{background:none;border:0;color:#9a9a9a;text-decoration:underline;cursor:pointer;font-size:13px}
@@ -234,6 +236,7 @@ function visible(){
     if(q&&![d.a,d.ig,d.g,...d.songs.map(s=>s.f)].join(' ').toLowerCase().includes(q))return false;
     return true});
 }
+function nice(f){try{f=decodeURIComponent(f)}catch(e){}return f}
 function igU(v){v=String(v||'').trim();const m=v.match(/instagram\.com\/([A-Za-z0-9._]{1,30})/i);if(m)v=m[1];v=v.replace(/^@+/,'').replace(/[\/?#].*$/,'').trim();return /^[A-Za-z0-9._]{1,30}$/.test(v)?v:''}
 function tracksOf(list){const t=[];if(plMode){D.forEach(d=>d.songs.forEach((s,i)=>{if(s.l&&isS(d.n+'-'+i))t.push({d,i,s,ts:SS()[d.n+'-'+i]})}));return t.sort((a,b)=>a.ts-b.ts)}list.forEach(d=>d.songs.forEach((s,i)=>{if(s.l&&(!station||s.st===station))t.push({d,i,s})}));return t}
 function render(){
@@ -245,7 +248,7 @@ function render(){
    <div><div class="nm">#${d.n} · ${esc(d.a)}</div>
    <div class="meta">${esc(d.t)}</div>
    <div><span class="tag">${esc(d.g)}</span>${d.k>1?`<span class="tag dup">Submitted ${d.k}×</span>`:''}${d.sp?`<a class="tag" href="${esc(d.sp)}" target="_blank" rel="noopener">Spotify / Apple ↗</a>`:''}${igU(d.ig)?`<a class="tag ig" href="https://instagram.com/${igU(d.ig)}" target="_blank" rel="noopener">Instagram @${esc(igU(d.ig))} ↗</a>`:''}</div>
-   ${d.songs.map((s,i)=>{const ok=s.u&&AUD.test(s.f);return `<div class="song">${`<button class="sstar${isS(d.n+'-'+i)?' on':''}" data-ss="${d.n}-${i}" aria-label="Star this song" title="Add to my playlist">${isS(d.n+'-'+i)?'★':'☆'}</button>`}${s.l?`<button class="play" data-n="${d.n}" data-i="${i}" aria-label="Play preview">▶</button>`:'<span class="play off" title="Preview coming soon">▶</span>'}<span class="fn">${esc(s.f)}</span><span class="st">${esc(s.st)}</span>${s.l?'<span class="live">preview</span>':(ok?'<span class="st">coming soon</span>':'')}${!ok?`<span class="err">${s.u?'not an audio file':'no file link'}</span>`:''}</div>`}).join('')}
+   ${d.songs.map((s,i)=>{const ok=s.u&&AUD.test(s.f);return `<div class="song">${`<button class="sstar${isS(d.n+'-'+i)?' on':''}" data-ss="${d.n}-${i}" aria-label="Star this song" title="Add to my playlist">${isS(d.n+'-'+i)?'★':'☆'}</button>`}${s.l?`<button class="play" data-n="${d.n}" data-i="${i}" aria-label="Play preview">▶</button>`:'<span class="play off" title="Preview coming soon">▶</span>'}<span class="fn">${esc(nice(s.f))}</span><span class="st">${esc(s.st)}</span>${s.l?'<span class="live">preview</span>':(ok?'<span class="st">coming soon</span>':'')}${!ok?`<span class="err">${s.u?'not an audio file':'no file link'}</span>`:''}</div>`}).join('')}
    </div>
    <div class="side"><button class="star${m.heard?' on':''}" data-heard="${d.n}">${m.heard?'✓ Heard':'Mark heard'}</button></div>
   </article>`}).join(''):'<p class="empty">No submissions match these filters.</p>';
@@ -254,7 +257,7 @@ const au=$('au');
 function playAt(k){
   if(k<0||k>=queue.length)return;qi=k;const t=queue[k];
   au.src=t.s.l;au.play().catch(()=>{});
-  $('nowT').textContent=`${t.d.a} — ${t.s.f.replace(/\.[^.]+$/,'')}`;
+  $('nowT').textContent=`${t.d.a} — ${nice(t.s.f).replace(/\.[^.]+$/,'')}`;
   setTimeout(fitMq,50);
   $('nowS').textContent=`${k+1} of ${queue.length} · ${plMode?'My playlist':t.s.st}`;
   render();
