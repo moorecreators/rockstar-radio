@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>window.__VER='1796848969';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rockstar Radio · Moore Creators</title>
@@ -298,7 +299,7 @@ $('exp').onclick=async()=>{
   const txt=['Artist\tSong\tStation\tSpotify/Apple'].concat(L.map(([,d,s])=>[d.a,s.f.replace(/\.[^.]+$/,''),s.st,d.sp].map(v=>String(v??'').replace(/[\t\n]/g,' ')).join('\t'))).join('\n');
   try{await navigator.clipboard.writeText(txt);b.textContent=L.length+' songs copied'}catch(e){b.textContent='Copy blocked by browser'}
   setTimeout(()=>b.textContent='Copy my playlist',2500)};
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;init();render()}).catch(()=>{$('list').innerHTML='<p class="empty">Could not load the submissions.</p>'});
+fetch('data.json?v='+window.__VER).then(r=>r.json()).then(j=>{D=j;init();render()}).catch(()=>{$('list').innerHTML='<p class="empty">Could not load the submissions.</p>'});
 }
 </script>
 <script type="module">
