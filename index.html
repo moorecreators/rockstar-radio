@@ -279,7 +279,7 @@ fetch('data.json').then(r=>r.json()).then(j=>{D=j;init();render()}).catch(()=>{$
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const cfg={apiKey:'__APIKEY__',authDomain:'moore-radio.firebaseapp.com',projectId:'moore-radio',appId:'1:982172391266:web:9ffa3bf414bff126d87e3b',messagingSenderId:'982172391266'};
+const cfg={apiKey:'AIzaSyC_GKRJ8dO1BqCkwqsgjteFEIE704PLZXc',authDomain:'moore-radio.firebaseapp.com',projectId:'moore-radio',appId:'1:982172391266:web:9ffa3bf414bff126d87e3b',messagingSenderId:'982172391266'};
 if(!cfg.apiKey.startsWith('__')){
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id),btn=$('signin'),who=$('who');btn.hidden=false;
