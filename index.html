@@ -129,6 +129,15 @@ header .sub{max-width:640px;margin:0 auto}
 @media(max-width:600px){.kicker{display:block!important;text-align:center;line-height:1.3!important}.kicker .sym{display:inline-block!important;margin-left:8px;vertical-align:-2px}}
 .dial{position:sticky!important;top:var(--ph,100px)!important;z-index:6!important;background:#000!important}
 .bar{position:relative;z-index:1}
+.dialw{position:sticky;top:var(--ph,100px);z-index:6;background:#000;border-block:1px solid var(--line)}
+.dialw .dial{position:static!important;border:0!important;scroll-behavior:smooth;scrollbar-width:none;padding-inline:64px!important}
+.dialw .dial::-webkit-scrollbar{display:none}
+.dnav{position:absolute;top:0;bottom:0;width:60px;border:0;color:#fff;font-size:30px;cursor:pointer;z-index:2;transition:opacity .2s}
+.dnav.l{left:0;background:linear-gradient(90deg,#000 55%,rgba(0,0,0,0))}
+.dnav.r{right:0;background:linear-gradient(270deg,#000 55%,rgba(0,0,0,0))}
+.dnav:hover{text-shadow:0 0 10px #fff}
+.dnav[hidden]{display:block!important;opacity:0;pointer-events:none}
+@media(max-width:600px){.dnav{width:40px;font-size:24px}.dialw .dial{padding-inline:40px!important}}
 .intro .close{display:inline-block;margin:0 auto 14px;padding:8px 18px;border:1px solid #fff;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.3px;box-shadow:0 0 10px rgba(255,255,255,.3)}
 .intro .tagline{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#cfcfcf;margin:0 0 22px}
 #acct{display:inline-flex;align-items:center;gap:10px}#who{display:inline-flex;align-items:center;gap:8px;color:#cfcfcf;font-size:14px}#who img{width:28px;height:28px;border-radius:50%;border:1px solid #fff}#who button{background:none;border:0;color:#9a9a9a;text-decoration:underline;cursor:pointer;font-size:13px}
@@ -172,7 +181,7 @@ footer .sym{width:12px;height:12px}
 <p class="note">New previews are being added as we go. Songs marked “coming soon” will be playable shortly.</p>
 </div>
 </header>
-<nav class="dial" id="dial"></nav>
+<div class="dialw" id="dialw"><button class="dnav l" id="dl" aria-label="Previous stations">‹</button><nav class="dial" id="dial"></nav><button class="dnav r" id="dr" aria-label="More stations">›</button></div>
 <div class="bar">
   <input type="search" id="q" placeholder="Search artist, song, Instagram…">
   <select id="genre"><option value="">All genres</option></select>
@@ -216,6 +225,11 @@ document.getElementById('genre').innerHTML+=gs.map(g=>`<option>${esc(g)}</option
 }
 
 let plMode=false;
+{const d=$('dial'),l=$('dl'),r=$('dr');const upd=()=>{l.hidden=d.scrollLeft<4;r.hidden=d.scrollLeft+d.clientWidth>=d.scrollWidth-4};
+l.onclick=()=>d.scrollBy({left:-d.clientWidth*0.7});r.onclick=()=>d.scrollBy({left:d.clientWidth*0.7});
+d.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new MutationObserver(upd).observe(d,{childList:true});
+d.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&d.scrollWidth>d.clientWidth){const before=d.scrollLeft;d.scrollLeft+=e.deltaY;if(d.scrollLeft!==before)e.preventDefault()}},{passive:false});
+setTimeout(upd,300)}
 {const setPh=()=>{const h=document.querySelector('.player').offsetHeight;document.documentElement.style.setProperty('--ph',h+'px')};setPh();addEventListener('resize',setPh);new ResizeObserver(setPh).observe(document.querySelector('.player'))}
 function fitMq(){const sp=$('nowT'),w=sp.parentElement;sp.classList.remove('mq');const over=sp.scrollWidth-w.clientWidth;if(over>4){sp.style.setProperty('--x',(-over-8)+'px');sp.style.setProperty('--d',Math.max(5,over/28)+'s');sp.classList.add('mq')}}
 addEventListener('resize',()=>setTimeout(fitMq,100));
