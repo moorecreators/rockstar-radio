@@ -226,6 +226,7 @@ function visible(){
     if(q&&![d.a,d.ig,d.g,...d.songs.map(s=>s.f)].join(' ').toLowerCase().includes(q))return false;
     return true});
 }
+function igU(v){v=String(v||'').trim();const m=v.match(/instagram\.com\/([A-Za-z0-9._]{1,30})/i);if(m)v=m[1];v=v.replace(/^@+/,'').replace(/[\/?#].*$/,'').trim();return /^[A-Za-z0-9._]{1,30}$/.test(v)?v:''}
 function tracksOf(list){const t=[];if(plMode){D.forEach(d=>d.songs.forEach((s,i)=>{if(s.l&&isS(d.n+'-'+i))t.push({d,i,s,ts:SS()[d.n+'-'+i]})}));return t.sort((a,b)=>a.ts-b.ts)}list.forEach(d=>d.songs.forEach((s,i)=>{if(s.l&&(!station||s.st===station))t.push({d,i,s})}));return t}
 function render(){
   const v=visible();
@@ -234,10 +235,10 @@ function render(){
   $('list').innerHTML=v.length?v.map(d=>{const m=mark(d.n);return `<article class="card${cur&&cur.d.n===d.n?' playing':''}${m.heard?' heard':''}" id="c${d.n}">
    <div class="ph phs"></div>
    <div><div class="nm">#${d.n} · ${esc(d.a)}</div>
-   <div class="meta">${esc(d.t)}${d.ig?' · IG '+esc(d.ig):''}</div>
-   <div><span class="tag">${esc(d.g)}</span>${d.k>1?`<span class="tag dup">Submitted ${d.k}×</span>`:''}${d.sp?`<a class="tag" href="${esc(d.sp)}" target="_blank" rel="noopener">Spotify / Apple ↗</a>`:''}</div>
+   <div class="meta">${esc(d.t)}</div>
+   <div><span class="tag">${esc(d.g)}</span>${d.k>1?`<span class="tag dup">Submitted ${d.k}×</span>`:''}${d.sp?`<a class="tag" href="${esc(d.sp)}" target="_blank" rel="noopener">Spotify / Apple ↗</a>`:''}${igU(d.ig)?`<a class="tag ig" href="https://instagram.com/${igU(d.ig)}" target="_blank" rel="noopener">Instagram @${esc(igU(d.ig))} ↗</a>`:''}</div>
    ${d.songs.map((s,i)=>{const ok=s.u&&AUD.test(s.f);return `<div class="song">${`<button class="sstar${isS(d.n+'-'+i)?' on':''}" data-ss="${d.n}-${i}" aria-label="Star this song" title="Add to my playlist">${isS(d.n+'-'+i)?'★':'☆'}</button>`}${s.l?`<button class="play" data-n="${d.n}" data-i="${i}" aria-label="Play preview">▶</button>`:'<span class="play off" title="Preview coming soon">▶</span>'}<span class="fn">${esc(s.f)}</span><span class="st">${esc(s.st)}</span>${s.l?'<span class="live">preview</span>':(ok?'<span class="st">coming soon</span>':'')}${!ok?`<span class="err">${s.u?'not an audio file':'no file link'}</span>`:''}</div>`}).join('')}
-   ${d.b?`<p class="bio">${esc(d.b)}</p>`:''}</div>
+   </div>
    <div class="side"><button class="star${m.heard?' on':''}" data-heard="${d.n}">${m.heard?'✓ Heard':'Mark heard'}</button></div>
   </article>`}).join(''):'<p class="empty">No submissions match these filters.</p>';
 }
