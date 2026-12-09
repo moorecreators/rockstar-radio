@@ -121,6 +121,7 @@ header .sub{max-width:640px;margin:0 auto}
 .how span{color:#9a9a9a;font-size:13px;line-height:1.45;display:block}
 .intro .close{display:inline-block;margin:0 auto 14px;padding:8px 18px;border:1px solid #fff;border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.3px;box-shadow:0 0 10px rgba(255,255,255,.3)}
 .intro .tagline{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#cfcfcf;margin:0 0 22px}
+#acct{display:inline-flex;align-items:center;gap:10px}#who{display:inline-flex;align-items:center;gap:8px;color:#cfcfcf;font-size:14px}#who img{width:28px;height:28px;border-radius:50%;border:1px solid #fff}#who button{background:none;border:0;color:#9a9a9a;text-decoration:underline;cursor:pointer;font-size:13px}
 .intro .note{font-size:12.5px;color:#8a8a8a;margin:0}
 @media(max-width:640px){.how{grid-template-columns:1fr}}
 .dial button .sym{width:12px;height:12px;margin-right:7px;vertical-align:-1px;transition:transform .4s}
@@ -171,6 +172,7 @@ footer .sym{width:12px;height:12px}
   <button class="btn" id="playAll">▶ Play station</button>
   <button class="btn ghost pl" id="plBtn">★ My playlist (0)</button>
   <button class="btn ghost" id="exp">Copy my playlist</button>
+  <span id="acct"><button class="btn ghost" id="signin" hidden>Sign in to save your playlist</button><span id="who" hidden></span></span>
   <span class="count" id="count"></span>
 </div>
 <div class="plhead" id="plHead"><h2>My playlist ★</h2><p>Every song you star lands here. Press Play my playlist to hear them back to back. Your playlist is saved in this browser.</p></div>
@@ -208,7 +210,8 @@ let plMode=false;
 function fitMq(){const sp=$('nowT'),w=sp.parentElement;sp.classList.remove('mq');const over=sp.scrollWidth-w.clientWidth;if(over>4){sp.style.setProperty('--x',(-over-8)+'px');sp.style.setProperty('--d',Math.max(5,over/28)+'s');sp.classList.add('mq')}}
 addEventListener('resize',()=>setTimeout(fitMq,100));
 const SS=()=>store.songs||(store.songs={});const isS=k=>!!SS()[k];
-function togS(k){if(SS()[k])delete SS()[k];else SS()[k]=Date.now();save();updPl()}
+function togS(k){if(SS()[k])delete SS()[k];else SS()[k]=Date.now();save();updPl();window.__rrSync&&window.__rrSync()}
+window.__rr={get:()=>SS(),set:o=>{store.songs=o;save();render()}};
 function updPl(){$('plBtn').textContent=(plMode?'✕ Close playlist':'★ My playlist ('+Object.keys(SS()).length+')');$('plBtn').classList.toggle('on',plMode);$('plHead').classList.toggle('on',plMode);$('playAll').textContent=plMode?'▶ Play my playlist':'▶ Play station';const t=queue[qi];const ps=$('pstar');ps.disabled=!t;const on=t&&isS(t.d.n+'-'+t.i);ps.classList.toggle('on',!!on);ps.textContent=on?'★':'☆'}
 ['q','genre','hideHeard','dedupe','playable'].forEach(id=>$(id).addEventListener('input',render));
 function visible(){
@@ -271,6 +274,29 @@ $('exp').onclick=async()=>{
   setTimeout(()=>b.textContent='Copy my playlist',2500)};
 fetch('data.json').then(r=>r.json()).then(j=>{D=j;init();render()}).catch(()=>{$('list').innerHTML='<p class="empty">Could not load the submissions.</p>'});
 }
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+const cfg={apiKey:'__APIKEY__',authDomain:'moore-radio.firebaseapp.com',projectId:'moore-radio',appId:'1:982172391266:web:9ffa3bf414bff126d87e3b',messagingSenderId:'982172391266'};
+if(!cfg.apiKey.startsWith('__')){
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),btn=$('signin'),who=$('who');btn.hidden=false;
+let user=null,t=null;
+btn.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>{btn.textContent='Sign-in was blocked, try again';});
+async function push(){if(!user||!window.__rr)return;try{await setDoc(doc(db,'users',user.uid),{songs:window.__rr.get(),updated:Date.now()})}catch(e){console.warn(e)}}
+window.__rrSync=()=>{clearTimeout(t);t=setTimeout(push,700)};
+onAuthStateChanged(auth,async u=>{user=u;
+ if(!u){btn.hidden=false;who.hidden=true;who.textContent='';return}
+ btn.hidden=true;who.hidden=false;who.textContent='';
+ if(u.photoURL){const im=document.createElement('img');im.src=u.photoURL;im.alt='';im.referrerPolicy='no-referrer';who.append(im)}
+ const nm=document.createElement('span');nm.textContent='★ '+((u.displayName||'').split(' ')[0]||'Signed in')+"'s playlist is saved";who.append(nm);
+ const so=document.createElement('button');so.textContent='Sign out';so.onclick=()=>signOut(auth);who.append(so);
+ try{const snap=await getDoc(doc(db,'users',u.uid));const cloud=(snap.exists()&&snap.data().songs)||{};const local=window.__rr?window.__rr.get():{};
+  const merged={...cloud};for(const k in local){if(!merged[k]||local[k]<merged[k])merged[k]=local[k]}
+  window.__rr&&window.__rr.set(merged);if(JSON.stringify(merged)!==JSON.stringify(cloud))push();}catch(e){console.warn(e)}
+});}
 </script>
 </body>
 </html>
