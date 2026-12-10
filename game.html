@@ -50,7 +50,7 @@ const angD=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*
 function bump(th,y){let p=0;for(const d of DORS())p+=d.w(th,y);return p}
 let _dors=null;function DORS(){if(_dors)return _dors;_dors=DOORS.map(d=>({w:(th,y)=>{if(d.open)return 0;const s=angD(th,d.th)*23,dy=y-2.0;return 2.3*Math.exp(-(s*s)/(2*1.55*1.55)-(dy*dy)/(2*2.6*2.6))}}));return _dors}
 function wallPoint(th,h,extra){const y=H*h,r=wallR(h),n=1+fbm(Math.cos(th)*2.2,y*.22,Math.sin(th)*2.2)*.07;const ex=Math.cos(th)*RX*r*n,ez=Math.sin(th)*RZ*r*n;const len=Math.hypot(ex,ez)||1;const p=(extra||0)+bump(th,y);return new T.Vector3(ex+ex/len*p,y,ez+ez/len*p)}
-const PIT={r0:4.7,r1:6.6,d:.95};
+const PIT={r0:4.8,r1:7.2,d:1.25};
 const pitD=(x,z)=>{const d=Math.hypot(x-LP.x,z-LP.z);if(d>=PIT.r1)return 0;if(d<=PIT.r0)return PIT.d;const t=(PIT.r1-d)/(PIT.r1-PIT.r0);return PIT.d*t*t*(3-2*t)};
 const floorH=(x,z)=>.12*Math.sin(x*.31+z*.17)+.09*vn(x*.18,0,z*.18)-pitD(x,z);
 const LP={x:4,z:10};
@@ -127,14 +127,14 @@ function placeDoors(){DOORS.forEach((d,i)=>{const back=wallPoint(d.th,1.7/H,-.7)
 /* ---------- lounge pit ---------- */
 const plaster=new T.MeshStandardMaterial({color:0xece2d5,roughness:.95});
 const COLS=[];
-{const prof=[[2.9,0],[2.9,.44],[3.95,.44],[3.95,1.0],[4.35,1.05],[4.45,0]].map(p=>new T.Vector2(p[0],p[1]));
- const bench=new T.Mesh(new T.LatheGeometry(prof,90,.7,Math.PI*2-1.4),plaster);bench.position.set(LP.x,floorH(LP.x,LP.z)-.02,LP.z);bench.castShadow=bench.receiveShadow=true;scene.add(bench);
+{const prof=[[3.0,0],[3.0,.34],[3.06,.42],[3.16,.45],[4.0,.46],[4.35,.52],[4.7,.72],[4.95,1.0],[5.0,0]].map(p=>new T.Vector2(p[0],p[1]));
+ const bench=new T.Mesh(new T.LatheGeometry(prof,120,Math.PI+.7,Math.PI*2-1.4),plaster);bench.position.set(LP.x,floorH(LP.x,LP.z)-.02,LP.z);bench.castShadow=bench.receiveShadow=true;scene.add(bench);
  const pil=new T.MeshStandardMaterial({color:0xf3ece3,roughness:1});
- for(let i=0;i<13;i++){const a=.7+.18+i*((Math.PI*2-1.4-.36)/12);const g=new T.SphereGeometry(1,40,28),p=g.attributes.position;for(let k=0;k<p.count;k++){const v=new T.Vector3().fromBufferAttribute(p,k);v.multiplyScalar(1+vn(v.x*1.4+i,v.y*1.4,v.z*1.4)*.05);p.setXYZ(k,v.x,v.y,v.z)}g.computeVertexNormals();
-  const m=new T.Mesh(g,pil);const r=3.75;m.scale.set(.6,.3,.42);m.position.set(LP.x+Math.sin(a)*r,.72+floorH(LP.x,LP.z),LP.z+Math.cos(a)*r);m.rotation.y=a+Math.PI/2;m.rotation.z=.25;m.castShadow=true;scene.add(m)}
+ for(let i=0;i<14;i++){const a=Math.PI+.7+.2+i*((Math.PI*2-1.4-.4)/13);const g=new T.SphereGeometry(1,40,28),p=g.attributes.position;for(let k=0;k<p.count;k++){const v=new T.Vector3().fromBufferAttribute(p,k);v.multiplyScalar(1+vn(v.x*1.4+i,v.y*1.4,v.z*1.4)*.05);p.setXYZ(k,v.x,v.y,v.z)}g.computeVertexNormals();
+  const m=new T.Mesh(g,pil);const r=4.25;m.scale.set(.62,.3,.44);m.position.set(LP.x+Math.sin(a)*r,.78+floorH(LP.x,LP.z),LP.z+Math.cos(a)*r);m.rotation.y=a+Math.PI/2;m.rotation.z=.55;m.castShadow=true;scene.add(m)}
  const tb=new T.Mesh(new T.CylinderGeometry(.95,.55,.45,48),plaster);tb.position.set(LP.x,.24+floorH(LP.x,LP.z),LP.z);tb.castShadow=tb.receiveShadow=true;scene.add(tb);
  const st=new T.MeshStandardMaterial({color:0xe9e1d6,roughness:1});[[1.6,1.2],[1.9,.7],[1.2,1.8],[-1.4,1.9]].forEach(([dx,dz],i)=>{const m=new T.Mesh(new T.SphereGeometry(1,16,10),st);const s=.22+hash(i,1,2)*.18;m.scale.set(s*1.5,s*.55,s);m.position.set(LP.x+dx,floorH(LP.x+dx,LP.z+dz)+s*.3,LP.z+dz);m.rotation.y=i;m.castShadow=true;scene.add(m)});
- COLS.push({x:LP.x,z:LP.z,r:1.2},{ring:true,x:LP.x,z:LP.z,r0:2.7,r1:4.6,a0:.7,a1:Math.PI*2-.7})}
+ COLS.push({x:LP.x,z:LP.z,r:1.2},{ring:true,x:LP.x,z:LP.z,r0:2.75,r1:5.0,a0:0,a1:Math.PI-.7},{ring:true,x:LP.x,z:LP.z,r0:2.75,r1:5.0,a0:Math.PI+.7,a1:Math.PI*2+.01})}
 
 /* ---------- wall pieces: screen, plus, rack, light strip ---------- */
 const LOGO=R.querySelector('.tl .lg img');
@@ -201,7 +201,7 @@ const DESK={x:18,z:2.2};
 /* ---------- Moore Music Studio rooms ---------- */
 const RADIO='https://moorecreators.github.io/rockstar-radio/';
 function buildStudio(d,idx){const o=new T.Vector3(-d.dir.x,0,-d.dir.z);const back=wallPoint(d.th,1.7/H,0);const rx=9.0,rz=11.5,rh=7.4;
- const c=new T.Vector3(back.x,0,back.z).addScaledVector(o,rz+.15);const f=d.dir.clone(),r=new T.Vector3(f.z,0,-f.x);
+ const PO=2.0;const c=new T.Vector3(back.x,0,back.z).addScaledVector(o,rz+PO);const f=d.dir.clone(),r=new T.Vector3(f.z,0,-f.x);
  const Rm={c,f,r,rx,rz,h:rh,react:[],k:d.k,idx,pulse:[]};ROOMS.push(Rm);
  const L=(x,y,z)=>c.clone().addScaledVector(r,x).addScaledVector(f,z).setY(y);const yaw=Math.atan2(f.x,f.z);
  const put=(m,x,y,z,ry)=>{m.position.copy(L(x,y,z));m.rotation.y=yaw+(ry||0);scene.add(m);return m};
@@ -219,10 +219,10 @@ function buildStudio(d,idx){const o=new T.Vector3(-d.dir.x,0,-d.dir.z);const bac
  /* carved arch passage */
  {const out=new T.Shape(),W=OPW+.36,Hh=OPH+.34;out.moveTo(-W,0);out.lineTo(-W,Hh-W);out.absarc(0,Hh-W,W,Math.PI,0,true);out.lineTo(W,0);out.lineTo(-W,0);
   const hole=new T.Path();hole.moveTo(-OPW,0);hole.lineTo(OPW,0);hole.lineTo(OPW,OPH-OPW);hole.absarc(0,OPH-OPW,OPW,0,Math.PI,false);hole.lineTo(-OPW,0);out.holes.push(hole);
-  const g=new T.ExtrudeGeometry(out,{depth:2.4,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:3,curveSegments:28});g.translate(0,0,-1.2);
-  const arch=put(new T.Mesh(g,new T.MeshStandardMaterial({color:0xd9b99c,roughness:1})),0,floorH(back.x,back.z)-.02,rz-.2);arch.castShadow=arch.receiveShadow=true;
+  const g=new T.ExtrudeGeometry(out,{depth:PO+1.0,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:3,curveSegments:28});
+  const arch=put(new T.Mesh(g,new T.MeshStandardMaterial({color:0xd9b99c,roughness:1})),0,floorH(back.x,back.z)-.02,rz-.35);arch.castShadow=arch.receiveShadow=true;
   const pts=[];for(let i=0;i<=40;i++){const a=Math.PI-i/40*Math.PI;pts.push(new T.Vector3(Math.cos(a)*(OPW-.04),OPH-OPW+Math.sin(a)*(OPW-.04),0))}pts.unshift(new T.Vector3(-OPW+.04,.05,0));pts.push(new T.Vector3(OPW-.04,.05,0));
-  const gm=new T.MeshBasicMaterial({color:0xffc3a0,toneMapped:false});put(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),80,.025,6,false),gm),0,floorH(back.x,back.z),rz+1.03);Rm.react.push({m:gm,base:new T.Color(0xffc3a0),k:.3})}
+  const gm=new T.MeshBasicMaterial({color:0xffc3a0,toneMapped:false});put(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),80,.025,6,false),gm),0,floorH(back.x,back.z),rz+PO+.75);Rm.react.push({m:gm,base:new T.Color(0xffc3a0),k:.3})}
  /* carpet */
  {const sh=new T.Shape();for(let i=0;i<=80;i++){const th=i/80*Math.PI*2,x=se(Math.cos(th),4)*(rx-.15),z=se(Math.sin(th),4)*(rz-.15);i?sh.lineTo(x,z):sh.moveTo(x,z)}
   const g=new T.ShapeGeometry(sh,8);g.rotateX(Math.PI/2);const m=new T.Mesh(g,new T.MeshStandardMaterial({color:0x8a5747,roughness:1,side:T.DoubleSide}));m.position.copy(c).setY(floorH(c.x,c.z)+.14);m.rotation.y=yaw;m.receiveShadow=true;scene.add(m)}
@@ -278,7 +278,7 @@ function buildStudio(d,idx){const o=new T.Vector3(-d.dir.x,0,-d.dir.z);const bac
  return Rm}
 function roomLocal(R,x,z){const dx=x-R.c.x,dz=z-R.c.z;return[dx*R.r.x+dz*R.r.z,dx*R.f.x+dz*R.f.z]}
 function inRoom(R,x,z,m){const [a,b]=roomLocal(R,x,z);return Math.pow(Math.abs(a)/(R.rx-m),4)+Math.pow(Math.abs(b)/(R.rz-m),4)<=1}
-function inPass(R,x,z,w){const [a,b]=roomLocal(R,x,z);return Math.abs(a)<w&&b>R.rz-2.2&&b<R.rz+4.2}
+function inPass(R,x,z,w){const [a,b]=roomLocal(R,x,z);return Math.abs(a)<w&&b>R.rz-2.2&&b<R.rz+6.4}
 function roomAt(x,z){for(const R of ROOMS)if(inRoom(R,x,z,.3))return R;return null}
 
 /* ---------- radio inside the studio ---------- */
@@ -361,7 +361,7 @@ function floater(){const g=new T.Group();const b=new T.Group();g.add(b);
  g.traverse(o=>{if(o.isMesh&&o.material!==blingM&&o.material!==faceM)o.castShadow=true});g.userData={b};return g}
 const NPC=[];
 [[-2,-6,.6],[-12,3.5,2.4],[6,-7.5,-1.9],[-12,-10,1],[-17,8,.3],[8,-11,2.8],[1,-12,-.8],[19.6,2.2,-Math.PI/2]].forEach(([x,z,ry],i)=>{const p=person();p.position.set(x,floorH(x,z),z);p.rotation.y=ry;scene.add(p);NPC.push({p,ph:i*1.7});COLS.push({x,z,r:.5})});
-[[0,1],[1.2,1]].forEach(([a],i)=>{const ang=1.9+a*.9;const x=LP.x+Math.sin(ang)*3.4,z=LP.z+Math.cos(ang)*3.4;const p=person();const u=p.userData;u.lL.rotation.x=-1.45;u.lR.rotation.x=-1.4;p.position.set(x,floorH(x,z)-.42,z);p.rotation.y=ang+Math.PI;u.aL.rotation.x=-.5;u.aR.rotation.x=-.4;scene.add(p);NPC.push({p,ph:i+3,sit:true})});
+[[0,1],[1.2,1]].forEach(([a],i)=>{const ang=Math.PI+1.6+a*1.1;const x=LP.x+Math.sin(ang)*3.6,z=LP.z+Math.cos(ang)*3.6;const p=person();const u=p.userData;u.lL.rotation.x=-1.45;u.lR.rotation.x=-1.4;p.position.set(x,floorH(x,z)-.42,z);p.rotation.y=ang+Math.PI;u.aL.rotation.x=-.5;u.aR.rotation.x=-.4;scene.add(p);NPC.push({p,ph:i+3,sit:true})});
 
 const FLOAT=[];const blobM=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{a:{value:.35}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float a;varying vec2 u;void main(){float d=distance(u,vec2(.5))*2.;gl_FragColor=vec4(0.,0.,0.,a*(1.-smoothstep(0.,1.,d)));}'});
 [[12.5,-5.5,1.1,.4],[14.6,4.8,.7,2.6],[10.8,1.2,1.5,-1.2],[16.4,-1.6,.55,1.9],[9.2,-8.8,3.6,.2],[13.4,9.2,2.2,-2.4]].forEach(([x,z,y,ry],i)=>{const f=floater();const fy=floorH(x,z);f.position.set(x,fy+y,z);f.rotation.y=ry;f.rotation.z=(hash(i,9,3)-.5)*.12;scene.add(f);
