@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.__VER='1796925999';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
+<script>window.__VER='1796925667';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rockstar Radio · Moore Creators</title>
@@ -248,7 +248,7 @@ header .brand{display:none!important}
 <li><b>Press Play station</b><span>Previews play one after another. Skip with ⏭.</span></li>
 <li><b>Build your playlist</b><span>Tap ☆ on any song to add it to My playlist, then play it back to back.</span></li>
 </ol>
-<p class="note">New previews are being added as we go. Songs marked “coming soon” will be playable shortly.</p>
+
 </div>
 </header>
 <section class="ctrl" id="ctrl">
@@ -258,7 +258,7 @@ header .brand{display:none!important}
   <button class="btn" id="playAll">▶ Play station</button>
 </div>
 <div class="bar crow r2">
-  <div class="filters" hidden style="display:none"><label><input type="checkbox" id="hideHeard"> Hide heard</label><label><input type="checkbox" id="dedupe"> Latest per artist only</label><label><input type="checkbox" id="playable"> Playable only</label></div>
+  <div class="filters" hidden style="display:none!important"><input type="checkbox" id="hideHeard" hidden><input type="checkbox" id="dedupe" hidden><input type="checkbox" id="playable" hidden></div>
   <span class="count" id="count"></span>
 </div>
 <div class="bar crow r3">
