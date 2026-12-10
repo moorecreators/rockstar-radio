@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.__VER='1796936794';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
+<script>window.__VER='1796938600';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rockstar Radio · Moore Creators</title>
@@ -229,6 +229,119 @@ header .brand{display:none!important}
 .nowimg[hidden]{display:none}
 @media(max-width:600px){.phimg{width:56px;height:56px}.nowimg{width:42px;height:42px}}
 </style>
+
+
+<link id="mc-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Oxanium:wght@400;500;600&family=VT323&display=swap">
+<style id="mc-theme">/* ==== MOORE CREATORS home-preview theme ==== */
+:root{--bg:#e7e3dd;--bg2:#dcd7cf;--stone:#c9c3ba;--panel:#efece7;--ink:#121212;--mute:#6e6961;--dim:#9a948b;--line:rgba(18,18,18,.12);--line2:rgba(18,18,18,.22);--glow:none;
+--ft:"Microgramma D Extended","microgramma-extended",Michroma,"Eurostile Extended",sans-serif;--fs:Oxanium,"Share Tech",system-ui,sans-serif;--fm:"VCR OSD Mono",VT323,ui-monospace,monospace}
+html,body{background:var(--bg)!important;color:var(--ink)}
+body{font:15px/1.55 var(--fs)!important;color:var(--ink)}
+body::before{filter:invert(1);opacity:.05}
+a{color:var(--ink);text-decoration-color:var(--line2)}a:hover{text-shadow:none;text-decoration-color:var(--ink)}
+::selection{background:var(--ink);color:var(--bg)}
+*{scrollbar-color:var(--stone) transparent}
+/* shell */
+@media(min-width:761px){
+ .shell{background:var(--bg)}
+ .lib{background:var(--panel)!important;border:1px solid var(--line)!important}
+ .mainx{background:linear-gradient(var(--panel),var(--bg) 480px)!important;border:1px solid var(--line)!important}
+ .player{background:var(--panel)!important;border:1px solid var(--line)!important}
+ .lib .dial button:hover{background:var(--bg2)!important}
+ .lib .dial button.on{background:var(--ink)!important;color:var(--bg)!important}
+}
+.lib .lt{font:400 13px/1.2 var(--ft)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.lib .ls,.lib .dial small,.dial small{font-family:var(--fm);font-size:15px;letter-spacing:.08em;color:var(--mute);opacity:1}
+.dial button{font:400 12px/1.3 var(--ft);letter-spacing:.06em;color:var(--ink);border-color:var(--line)!important}
+.dial button:hover{border-color:var(--ink)!important;box-shadow:none!important}
+.dial button.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important;box-shadow:none!important}
+.dial button.on small{color:var(--dim)}
+.dial button .sym{filter:invert(1)}.dial button.on .sym{filter:none}.dial button:hover .sym{filter:invert(1)}
+.dialw,.dial,.dnav{background:transparent!important}
+.dnav{color:var(--ink)}.dnav.l{background:linear-gradient(90deg,var(--bg) 55%,transparent)!important}.dnav.r{background:linear-gradient(270deg,var(--bg) 55%,transparent)!important}
+@media(max-width:760px){.lib{background:var(--bg)!important;border-bottom:1px solid var(--line)!important}.player{background:rgba(239,236,231,.97)!important;border-top:1px solid var(--ink)!important;box-shadow:0 -8px 30px rgba(18,18,18,.08)!important}}
+/* ticker + hud */
+.mc-tick{position:sticky;top:0;z-index:7;background:var(--ink);color:#fff;overflow:hidden;white-space:nowrap;font:16px/1 var(--fm);letter-spacing:.06em;padding:9px 0;border-radius:11px 11px 0 0}
+@media(max-width:760px){.mc-tick{border-radius:0}}
+.mc-tr{display:inline-block;padding-left:100%;animation:mctk 48s linear infinite}
+.mc-tr span{margin-right:44px}
+@keyframes mctk{to{transform:translateX(-100%)}}
+.mc-hud{display:flex;justify-content:space-between;gap:16px;font:15px/1.5 var(--fm);letter-spacing:.08em;color:var(--mute);text-transform:uppercase;text-align:left;margin:-14px 0 10px}
+.mc-hud b{color:var(--ink);font-weight:400}.mc-hud div:last-child{text-align:right}
+@media(max-width:600px){.mc-hud{font-size:13px}}
+/* header */
+header{background:transparent!important}
+header .logo.mr,.logo{filter:invert(1)!important;animation:none!important}
+header .logo:hover,footer .logo:hover{filter:invert(1)!important;transform:scale(1.02)}
+.kicker{font:400 clamp(13px,1.5vw,17px)/1.3 var(--ft)!important;letter-spacing:.28em!important;color:var(--ink);text-shadow:none!important}
+.kicker .sym{filter:invert(1)}
+.intro .lead span,.intro .lead span:not(:last-child){color:var(--mute)!important}
+.intro .lead span:last-child{color:var(--ink)!important}
+.intro .sub{color:var(--mute)!important}
+.intro .close{background:var(--ink);color:var(--bg);border:0;box-shadow:none;font:400 11px/1 var(--ft);letter-spacing:.16em;text-transform:uppercase;padding:13px 22px}
+.intro .tagline{font:15px/1.4 var(--fm);letter-spacing:.12em;color:var(--mute)}
+.how li{background:var(--panel);border:1px solid var(--line)!important}
+.how li:hover{border-color:var(--ink)!important;box-shadow:0 10px 26px rgba(18,18,18,.07)!important}
+.how li::before{background:var(--ink);color:var(--bg);box-shadow:none;font-family:var(--fm);font-size:17px}
+.how b{font:400 11px/1.4 var(--ft);letter-spacing:.12em;text-transform:uppercase;margin-bottom:5px}
+.how span{color:var(--mute)}
+/* controls */
+.btn{background:var(--ink)!important;color:var(--bg)!important;border:1px solid var(--ink)!important;border-radius:999px!important;box-shadow:none!important;font:400 11px/1 var(--ft)!important;letter-spacing:.14em;text-transform:uppercase;padding:12px 22px}
+.btn:hover{transform:translateY(-1px)!important;box-shadow:0 8px 20px rgba(18,18,18,.18)!important}
+.btn.ghost{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line2)!important}
+.btn.ghost:hover{border-color:var(--ink)!important;box-shadow:none!important}
+.btn.pl.on,.lib #plBtn.on{background:var(--ink)!important;color:var(--bg)!important}
+.lib #plBtn{border-color:var(--line2)!important}
+.bar input[type=search],.bar select{background:var(--panel)!important;border:1px solid var(--line2)!important;border-radius:999px!important;padding-inline:18px!important;color:var(--ink);font-family:var(--fs)}
+.bar input[type=search]::placeholder{color:var(--dim)}
+.bar input[type=search]:focus,.bar select:focus,.bar input[type=search]:hover,.bar select:hover{border-color:var(--ink)!important;box-shadow:none!important}
+.count{font:16px/1 var(--fm)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ctrl .r3{border-top:1px solid var(--line)!important}
+#who{color:var(--mute)}#who img{border-color:var(--ink)}
+.plhead h2{font:400 18px/1.2 var(--ft)!important;letter-spacing:.14em;text-transform:uppercase;text-shadow:none!important}
+.plhead p{color:var(--mute)}
+/* cards */
+.card{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:14px}
+.card:hover{border-color:var(--ink)!important;box-shadow:0 12px 30px rgba(18,18,18,.08)!important;transform:translateY(-2px)}
+.card.playing{border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink),0 12px 30px rgba(18,18,18,.1)!important;animation:none}
+.card::after{filter:invert(1);opacity:.05}
+.card:hover .nm{text-shadow:none}
+.card:hover .ph,.card:hover .phimg{box-shadow:0 6px 16px rgba(18,18,18,.18)!important}
+.phs{background-color:#181c22!important;filter:invert(1)}
+.phimg{background:var(--bg2)}
+.nm{font:400 13px/1.35 var(--ft)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+.meta{font:15px/1.4 var(--fm);letter-spacing:.06em;color:var(--dim)}
+.tag{font:15px/1.5 var(--fm);letter-spacing:.04em;color:var(--mute)!important;border-color:var(--line2)!important;padding:0 10px}
+a.tag:hover{color:var(--ink)!important;border-color:var(--ink)!important;box-shadow:none!important}
+.tag.dup{color:var(--bg)!important;background:var(--ink);border-color:var(--ink)!important}
+.song .fn{font-size:14.5px;color:var(--ink)}
+.song .st{font:14px/1.3 var(--fm);letter-spacing:.05em;color:var(--dim)}
+.live{font:13px/1.4 var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border-color:var(--line2);box-shadow:none}
+.play{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+.play:hover{transform:scale(1.1)!important;box-shadow:0 6px 14px rgba(18,18,18,.25)!important}
+.play.off,.play[disabled]{background:var(--bg2)!important;color:var(--dim)!important}
+.sstar{color:var(--ink);border-color:var(--line2)}
+.sstar:hover{border-color:var(--ink);box-shadow:none}
+.sstar.on{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
+.star{color:var(--ink);border-color:var(--line2)!important;font:400 10px/1 var(--ft);letter-spacing:.12em;text-transform:uppercase;padding:9px 14px;border-radius:999px}
+.star:hover{border-color:var(--ink)!important;box-shadow:none!important}
+.star.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+/* player */
+.player .ctl button{background:transparent!important;border:1px solid var(--line2)!important;color:var(--ink)}
+.player .ctl button:hover{border-color:var(--ink)!important;box-shadow:none!important}
+.player .ctl button.big{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important;box-shadow:none!important}
+.now b{font:400 13px/1.4 var(--ft)!important;letter-spacing:.06em;text-transform:uppercase;text-shadow:none!important;color:var(--ink)}
+.now span{font:15px/1.4 var(--fm)!important;letter-spacing:.05em;color:var(--mute)}
+.now .sym{filter:invert(1)!important}
+.nowimg{box-shadow:0 6px 16px rgba(18,18,18,.2)!important}
+.pstar{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line2)!important}
+.pstar.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+audio{filter:none!important}
+.empty,footer{color:var(--mute)}
+footer{font-family:var(--fm);letter-spacing:.06em}
+footer .sym{filter:invert(1)}
+.err{color:var(--mute)}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -238,9 +351,9 @@ header .brand{display:none!important}
   <div class="ls">Stations</div>
   <div class="dialw" id="dialw"><button class="dnav l" id="dl" aria-label="Previous stations">‹</button><nav class="dial" id="dial"></nav><button class="dnav r" id="dr" aria-label="More stations">›</button></div>
 </aside>
-<div class="mainx" id="mainx">
+<div class="mainx" id="mainx"><div class="mc-tick"><div class="mc-tr"><span>+ Radio submissions close Dec 18, 2026</span><span>+ 519 submissions · 960 previews · 20 stations</span><span>+ Tap ☆ to build your playlist</span><span>+ 60-second previews · stream the full song on Spotify / Apple</span><span>+ A platform for artists to stand on</span><span>+ Radio submissions close Dec 18, 2026</span><span>+ 519 submissions · 960 previews · 20 stations</span><span>+ Tap ☆ to build your playlist</span><span>+ 60-second previews · stream the full song on Spotify / Apple</span><span>+ A platform for artists to stand on</span></div></div>
 <header>
-  <div class="brand"><h1 class="logo mr" role="img" aria-label="Moore Radio"></h1></div>
+<div class="mc-hud"><div><b>MOORE CREATORS +</b><br>// RADIO</div><div><b>SECTOR 04</b> / 09<br>MUSIC · SIGNAL LIVE</div></div>  <div class="brand"><h1 class="logo mr" role="img" aria-label="Moore Radio"></h1></div>
   <div class="kicker">ROCKSTAR RADIO SUBMISSIONS<i class="sym"></i></div>
   <div class="intro">
 <p class="lead"><span>Over 450 independent artists. More than 500 submissions.</span><span>One place to discover new music.</span></p>
