@@ -445,7 +445,7 @@ function removeP(key){const o=NET.others.get(key);if(!o)return;scene.remove(o.p)
 function hereUI(){const n=NET.on?NET.others.size+1:0;$('here').textContent=n?(n+(n===1?' person':' people')+' here now'):'';$('here').classList.toggle('on',!!n)}
 async function netStart(){if(NET.starting)return;NET.starting=true;try{
  const [A,U,D]=await Promise.all([import(FBV+'firebase-app.js'),import(FBV+'firebase-auth.js'),import(FBV+'firebase-database.js')]);
- const app=A.getApps().find(a=>a.name==='mcg')||A.initializeApp(FB,'mcg');const au=U.getAuth(app);const cr=await U.signInAnonymously(au);NET.uid=cr.user.uid;
+ const app=A.getApps().find(a=>a.name==='mcg')||A.initializeApp(FB,'mcg');let au;try{au=U.initializeAuth(app,{persistence:U.browserSessionPersistence})}catch(e){au=U.getAuth(app)}const cr=await U.signInAnonymously(au);NET.uid=cr.user.uid;
  const db=D.getDatabase(app);NET.D=D;NET.me=D.ref(db,'game/players/'+NET.uid);D.onDisconnect(NET.me).remove();
  const all=D.ref(db,'game/players');D.onChildAdded(all,s=>upsertP(s.key,s.val()));D.onChildChanged(all,s=>upsertP(s.key,s.val()));D.onChildRemoved(all,s=>removeP(s.key));
  D.onValue(D.ref(db,'.info/serverTimeOffset'),s=>{NET.off=s.val()||0});
