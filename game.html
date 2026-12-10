@@ -408,7 +408,7 @@ const SND={ctx:null,on:false,
 $('snd').addEventListener('click',()=>SND.set(!SND.on));
 
 /* ---------- gate ---------- */
-const start=s=>{let nm=cleanName($('nm').value);if(nm&&!isClean(nm)){nm='';setTimeout(()=>toast('That name isn’t allowed + we picked one for you'),1500)}if(!nm)nm='Creator '+String(Math.floor(1000+Math.random()*9000));NET.name=nm;store.set('mcg-name',nm);meUI();netStart();$('gate').classList.add('off');active=true;introT=0;G.focus({preventScroll:true});if(s)SND.set(true)};
+const start=s=>{let nm=cleanName($('nm').value);if(nm&&!isClean(nm)){nm='';setTimeout(()=>toast('That name isn’t allowed + we picked one for you'),1500)}if(!nm)nm='Creator '+String(Math.floor(1000+Math.random()*9000));NET.name=nm;store.set('mcg-name',nm);meUI();netStart();P.x-=Math.random()*5;P.z=tunZ(P.x)+(Math.random()-.5)*2.6;$('gate').classList.add('off');active=true;introT=0;G.focus({preventScroll:true});if(s)SND.set(true)};
 $('nm').value=store.get('mcg-name')||'';$('nm').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')start(true)});
 $('gOn').addEventListener('click',()=>start(true));
 
