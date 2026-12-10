@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.__VER='1796938600';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
+<script>window.__VER='1796939276';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rockstar Radio · Moore Creators</title>
@@ -44,7 +44,7 @@ h1.logo{margin:0}
 .card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.7);box-shadow:0 0 10px rgba(255,255,255,.25),0 0 30px rgba(255,255,255,.1)}
 .card.playing{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.6),0 0 36px rgba(255,255,255,.25);animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{50%{box-shadow:0 0 6px rgba(255,255,255,.35),0 0 18px rgba(255,255,255,.12)}}
-.card.heard{opacity:.6}.card.heard:hover{opacity:1}
+
 .ph{width:72px;height:72px;border-radius:8px;object-fit:cover;background:#151515;transition:transform .25s,box-shadow .25s}
 .card:hover .ph{transform:scale(1.06);box-shadow:var(--glow)}
 .nm{font-weight:600;font-size:16px}
@@ -449,14 +449,14 @@ function render(){
   const v=visible();
   $('count').textContent=plMode?`${tracksOf(v).length} songs in your playlist`:`${v.length} submissions · ${tracksOf(v).length} playable here`;updPl();
   const cur=queue[qi];
-  $('list').innerHTML=v.length?v.map(d=>{const m=mark(d.n);return `<article class="card${cur&&cur.d.n===d.n?' playing':''}${m.heard?' heard':''}" id="c${d.n}">
+  $('list').innerHTML=v.length?v.map(d=>{const m=mark(d.n);return `<article class="card${cur&&cur.d.n===d.n?' playing':''}" id="c${d.n}">
    ${d.ph?`<img class="ph phimg" src="${d.ph}" alt="${esc(d.a)}" loading="lazy" decoding="async">`:'<div class="ph phs"></div>'}
    <div><div class="nm">#${d.n} · ${esc(d.a)}</div>
    <div class="meta">${esc(d.t)}</div>
    <div><span class="tag">${esc(d.g)}</span>${d.k>1?`<span class="tag dup">Submitted ${d.k}×</span>`:''}${d.sp?`<a class="tag" href="${esc(d.sp)}" target="_blank" rel="noopener">Spotify / Apple ↗</a>`:''}${igU(d.ig)?`<a class="tag ig" href="https://instagram.com/${igU(d.ig)}" target="_blank" rel="noopener">Instagram @${esc(igU(d.ig))} ↗</a>`:''}</div>
    ${d.songs.map((s,i)=>{const ok=s.u&&AUD.test(s.f);return `<div class="song">${`<button class="sstar${isS(d.n+'-'+i)?' on':''}" data-ss="${d.n}-${i}" aria-label="Star this song" title="Add to my playlist">${isS(d.n+'-'+i)?'★':'☆'}</button>`}${s.l?`<button class="play" data-n="${d.n}" data-i="${i}" aria-label="Play preview">▶</button>`:'<span class="play off" title="Preview coming soon">▶</span>'}<span class="fn">${esc(nice(s.f))}</span><span class="st">${esc(s.st)}</span>${s.l?'<span class="live">preview</span>':(ok?'<span class="st">coming soon</span>':'')}${!ok?`<span class="err">${s.u?'not an audio file':'no file link'}</span>`:''}</div>`}).join('')}
    </div>
-   <div class="side"><button class="star${m.heard?' on':''}" data-heard="${d.n}">${m.heard?'✓ Heard':'Mark heard'}</button></div>
+   
   </article>`}).join(''):'<p class="empty">No submissions match these filters.</p>';
 }
 const au=$('au');
