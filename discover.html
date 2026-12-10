@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discover · Rockstar Radio · Moore Creators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Oxanium:wght@400;500;600&family=VT323&display=swap">
+<style>
+:root{--bg:#e7e3dd;--bg2:#dcd7cf;--panel:#efece7;--ink:#121212;--mute:#6e6961;--dim:#9a948b;--line:rgba(18,18,18,.12);--line2:rgba(18,18,18,.22);
+--ft:"Microgramma D Extended","microgramma-extended",Michroma,"Eurostile Extended",sans-serif;--fs:Oxanium,"Share Tech",system-ui,sans-serif;--fm:"VCR OSD Mono",VT323,ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 45%,#f3f0eb 0,var(--bg) 55%,var(--bg2) 100%);color:var(--ink);font:15px/1.5 var(--fs)}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+#globe{position:fixed;inset:0;cursor:grab}
+#globe:active{cursor:grabbing}
+
+/* HUD */
+.hud{position:fixed;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;gap:16px;pointer-events:none;z-index:3;font:15px/1.45 var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hud>*{pointer-events:auto}
+.hud b{color:var(--ink);font-weight:400}
+.hud .r{text-align:right}
+.back{display:inline-block;margin-top:10px;font:400 11px/1 var(--ft);letter-spacing:.14em;text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:10px 16px;background:var(--panel);color:var(--ink)}
+.back:hover{background:var(--ink);color:var(--panel)}
+.title{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2;text-align:center;pointer-events:none}
+.title h1{margin:0;font:400 clamp(18px,2.6vw,30px)/1 var(--ft);letter-spacing:.18em}
+.title p{margin:8px 0 0;font:14px/1 var(--fm);letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.jump{margin-top:10px;background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font:13px/1 var(--fs);cursor:pointer;max-width:220px}
+
+/* side panel */
+.panel{position:fixed;z-index:4;top:120px;right:16px;bottom:112px;width:min(380px,32vw);background:rgba(239,236,231,.94);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(18,18,18,.08)}
+.ph{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.ph .k{font:13px/1 var(--fm);letter-spacing:.12em;color:var(--mute);text-transform:uppercase}
+.ph h2{margin:6px 0 4px;font:400 clamp(16px,1.6vw,21px)/1.15 var(--ft);letter-spacing:.06em}
+.ph .s{color:var(--mute);font-size:13.5px}
+.ph .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{background:var(--ink);color:var(--panel);border:1px solid var(--ink);border-radius:999px;font:400 11px/1 var(--ft);letter-spacing:.14em;text-transform:uppercase;padding:11px 18px;cursor:pointer}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(18,18,18,.18)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.pl{flex:1;overflow:auto;padding:6px 10px 12px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}
+.row:hover,.row.on{background:var(--bg2)}
+.row img,.row .noimg{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg2);display:block}
+.row .noimg{background:repeating-linear-gradient(45deg,var(--bg2) 0 6px,var(--bg) 6px 12px)}
+.row b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small a{text-decoration-color:var(--dim)}
+.row .go{width:38px;height:38px;border-radius:50%;border:1px solid var(--ink);background:transparent;cursor:pointer;font-size:13px}
+.row.on .go{background:var(--ink);color:var(--panel)}
+.empty{color:var(--mute);padding:18px 10px;font-size:14px}
+.states{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px}
+.states button{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:8px 10px;cursor:pointer;text-align:left;font-size:13.5px}
+.states button:hover{border-color:var(--ink)}
+.states small{color:var(--mute);font-family:var(--fm);font-size:15px;line-height:1}
+
+/* player */
+.player{position:fixed;z-index:5;left:16px;right:16px;bottom:16px;background:rgba(239,236,231,.96);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:12px;padding:10px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center}
+.ctl{display:flex;gap:8px;align-items:center}
+.ctl button{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:transparent;cursor:pointer}
+.ctl button.big{width:54px;height:54px;background:var(--ink);color:var(--panel);font-size:18px}
+.now{display:flex;gap:12px;align-items:center}
+.now img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+.now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.now span{display:block;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+audio{width:100%;height:40px}
+
+/* globe tooltip */
+.tip{font:13px/1.35 var(--fs);background:var(--ink);color:var(--panel);padding:7px 10px;border-radius:8px;white-space:nowrap}
+.tip i{font-style:normal;font-family:var(--fm);font-size:15px;opacity:.75;margin-left:6px}
+.loading{position:fixed;inset:0;display:grid;place-items:center;font:16px/1 var(--fm);letter-spacing:.12em;color:var(--mute);text-transform:uppercase;z-index:1;pointer-events:none}
+
+@media(max-width:760px){
+  .hud{font-size:12px;top:10px;left:10px;right:10px}
+  .hud .r{display:none}
+  .title{top:auto;bottom:calc(44vh + 92px);left:50%}
+  .title h1{font-size:16px}.title p{font-size:12px}
+  .panel{top:auto;left:8px;right:8px;width:auto;bottom:92px;height:44vh}
+  .player{left:8px;right:8px;bottom:8px;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px 10px}
+  .player audio{display:none}
+  .ctl button{width:40px;height:40px}.ctl button.big{width:48px;height:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="globe" aria-label="Globe of artists by state"></div>
+<div class="loading" id="loading">Tuning the globe…</div>
+
+<div class="hud">
+  <div><b>MOORE CREATORS +</b><br>// DISCOVER<br><a class="back" href="./">‹ Back to radio</a></div>
+  <div class="r"><b>SECTOR 05</b> / 09<br>ARTISTS · BY STATE<br><span id="stat"></span></div>
+</div>
+
+<div class="title">
+  <h1>DISCOVER</h1>
+  <p>Spin the globe · tap a state</p>
+  <select class="jump" id="jump" aria-label="Jump to a state" style="pointer-events:auto"><option value="">Jump to a state…</option></select>
+</div>
+
+<aside class="panel" id="panel" aria-live="polite"></aside>
+
+<div class="player">
+  <div class="ctl"><button id="prev" aria-label="Previous">⏮</button><button id="pp" class="big" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">⏭</button></div>
+  <div class="now"><img id="nowImg" alt="" hidden><div><b id="nowT">Nothing playing</b><span id="nowS">Pick a state to hear its artists</span></div></div>
+  <audio id="au" controls preload="none"></audio>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="https://cdn.jsdelivr.net/npm/globe.gl@2"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=f=>{try{f=decodeURIComponent(f)}catch(e){}return String(f).replace(/\.[^.]+$/,'')};
+const igU=v=>{v=String(v||'').trim();const m=v.match(/instagram\.com\/([A-Za-z0-9._]{1,30})/i);if(m)v=m[1];v=v.replace(/^@+/,'').replace(/[\/?#].*$/,'').trim();return /^[A-Za-z0-9._]{1,30}$/.test(v)?v:''};
+
+// US states: code, name, label point
+const S=[["AL","Alabama",32.8,-86.8],["AK","Alaska",64.2,-152.5],["AZ","Arizona",34.3,-111.7],["AR","Arkansas",34.9,-92.4],["CA","California",37.2,-119.5],["CO","Colorado",39.0,-105.5],["CT","Connecticut",41.6,-72.7],["DE","Delaware",39.0,-75.5],["DC","District of Columbia",38.9,-77.03],["FL","Florida",28.6,-82.4],["GA","Georgia",32.7,-83.4],["HI","Hawaii",20.8,-156.3],["ID","Idaho",44.4,-114.6],["IL","Illinois",40.0,-89.2],["IN","Indiana",39.9,-86.3],["IA","Iowa",42.1,-93.5],["KS","Kansas",38.5,-98.4],["KY","Kentucky",37.5,-85.3],["LA","Louisiana",31.1,-92.0],["ME","Maine",45.4,-69.2],["MD","Maryland",39.0,-76.8],["MA","Massachusetts",42.3,-71.8],["MI","Michigan",44.3,-85.4],["MN","Minnesota",46.3,-94.3],["MS","Mississippi",32.7,-89.7],["MO","Missouri",38.4,-92.5],["MT","Montana",47.0,-109.6],["NE","Nebraska",41.5,-99.8],["NV","Nevada",39.3,-116.6],["NH","New Hampshire",43.7,-71.6],["NJ","New Jersey",40.2,-74.7],["NM","New Mexico",34.4,-106.1],["NY","New York",42.9,-75.5],["NC","North Carolina",35.6,-79.4],["ND","North Dakota",47.5,-100.5],["OH","Ohio",40.3,-82.8],["OK","Oklahoma",35.6,-97.5],["OR","Oregon",43.9,-120.6],["PA","Pennsylvania",40.9,-77.8],["RI","Rhode Island",41.7,-71.5],["SC","South Carolina",33.9,-80.9],["SD","South Dakota",44.4,-100.2],["TN","Tennessee",35.9,-86.4],["TX","Texas",31.5,-99.3],["UT","Utah",39.3,-111.7],["VT","Vermont",44.1,-72.7],["VA","Virginia",37.5,-78.9],["WA","Washington",47.4,-120.5],["WV","West Virginia",38.6,-80.6],["WI","Wisconsin",44.6,-89.9],["WY","Wyoming",43.0,-107.5],["PR","Puerto Rico",18.2,-66.5]]
+  .map(([code,name,lat,lng])=>({code,name,lat,lng,artists:[]}));
+const byCode={},byName={};S.forEach(s=>{byCode[s.code]=s;byName[s.name.toLowerCase()]=s});
+const toState=v=>{v=String(v||'').trim();if(!v)return null;return byCode[v.toUpperCase()]||byName[v.toLowerCase().replace(/\s+/g,' ')]||null};
+
+let artists=[],unplaced=[],sel=null,queue=[],qi=-1,hoverPoly=null;
+
+// ---------- data ----------
+const ver=fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>j.v).catch(()=>Date.now());
+Promise.all([
+  ver.then(v=>fetch('data.json?v='+v).then(r=>r.json())),
+  ver.then(v=>fetch('states.json?v='+v).then(r=>r.ok?r.json():[]).catch(()=>[]))
+]).then(([D,M])=>{
+  const map={};(Array.isArray(M)?M:[]).forEach(e=>{const k=(igU(e.ig)||e.artist||'').toLowerCase();if(k&&e.state)map[k]=e.state});
+  const g={};
+  D.forEach(d=>{const key=(igU(d.ig)||d.a||('#'+d.n)).toLowerCase();
+    const a=g[key]||(g[key]={key,name:d.a,ig:igU(d.ig),genre:d.g,ph:d.ph,sp:d.sp,songs:[],state:null});
+    if(!a.ph&&d.ph)a.ph=d.ph;
+    d.songs.forEach(s=>{if(s.l&&!a.songs.some(x=>x.l===s.l))a.songs.push({...s,ph:d.ph||a.ph})});
+    a.state=a.state||toState(d.state)||toState(map[key])||toState(map[(d.a||'').toLowerCase()]);
+  });
+  artists=Object.values(g).sort((a,b)=>a.name.localeCompare(b.name));
+  artists.forEach(a=>a.state?a.state.artists.push(a):unplaced.push(a));
+  const placed=artists.length-unplaced.length,nStates=S.filter(s=>s.artists.length).length;
+  $('stat').textContent=placed?`${placed} artists · ${nStates} states`:`${artists.length} artists`;
+  $('jump').innerHTML+=S.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.code}">${esc(s.name)}${s.artists.length?' · '+s.artists.length:''}</option>`).join('');
+  home();drawData();
+}).catch(()=>{$('panel').innerHTML='<p class="empty">Could not load the artists. Try again in a moment.</p>'});
+
+// ---------- globe ----------
+const el=$('globe');
+// globe.gl ≥2.30 takes the element in its constructor; older builds return a function to call with it
+let G;try{G=new Globe(el,{animateIn:true})}catch(e){G=Globe()}
+if(!el.querySelector('canvas')&&typeof G==='function')G=G(el);
+G.backgroundColor('rgba(0,0,0,0)').width(innerWidth).height(innerHeight)
+ .showAtmosphere(true).atmosphereColor('#ffffff').atmosphereAltitude(0.12)
+ .showGraticules(true);
+try{const m=G.globeMaterial();m.color.set('#121212');if(m.emissive)m.emissive.set('#0c0c0c');if('shininess' in m)m.shininess=4}catch(e){}
+addEventListener('resize',()=>G.width(innerWidth).height(innerHeight));
+const startPov=()=>innerWidth<760?{lat:30,lng:-97,altitude:2.6}:{lat:37,lng:-104,altitude:1.75};
+G.pointOfView({lat:20,lng:-40,altitude:3.4});
+setTimeout(()=>G.pointOfView(startPov(),2200),300);
+
+const capColor=f=>{const st=f.properties.st;
+  if(!st)return 'rgba(201,195,186,.16)';
+  if(st===sel)return 'rgba(239,236,231,.92)';
+  if(f===hoverPoly)return 'rgba(239,236,231,.55)';
+  return st.artists.length?'rgba(239,236,231,.30)':'rgba(201,195,186,.20)'};
+let land=[],states=[];
+Promise.all([
+  fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()),
+  fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(r=>r.json())
+]).then(([w,u])=>{
+  land=topojson.feature(w,w.objects.countries).features.filter(f=>f.id!=='840'&&f.properties.name!=='Antarctica');
+  states=topojson.feature(u,u.objects.states).features;
+  states.forEach(f=>f.properties.st=byName[(f.properties.name||'').toLowerCase()]||null);
+  $('loading').remove();
+  G.polygonsData([...land,...states])
+   .polygonAltitude(f=>f.properties.st?(f.properties.st===sel?0.02:0.008):0.004)
+   .polygonCapColor(capColor)
+   .polygonSideColor(()=>'rgba(239,236,231,.08)')
+   .polygonStrokeColor(f=>f.properties.st?'rgba(239,236,231,.55)':'rgba(239,236,231,.18)')
+   .polygonsTransitionDuration(250)
+   .polygonLabel(f=>{const st=f.properties.st;return st?`<div class="tip">${esc(st.name)}<i>${st.artists.length||'—'}</i></div>`:''})
+   .onPolygonHover(f=>{hoverPoly=f&&f.properties.st?f:null;el.style.cursor=hoverPoly?'pointer':'';G.polygonCapColor(capColor)})
+   .onPolygonClick(f=>{if(f.properties.st)pick(f.properties.st)});
+}).catch(()=>{const l=$('loading');if(l)l.textContent='Map outlines could not load';});
+
+function drawData(){
+  const live=S.filter(s=>s.artists.length);
+  const max=Math.max(1,...live.map(s=>s.artists.length));
+  G.pointsData(live).pointLat('lat').pointLng('lng')
+   .pointColor(s=>s===sel?'#ffffff':'#f3efe8')
+   .pointAltitude(s=>0.03+0.22*s.artists.length/max)
+   .pointRadius(s=>0.28+0.5*Math.sqrt(s.artists.length/max))
+   .pointsMerge(false).pointsTransitionDuration(600)
+   .pointLabel(s=>`<div class="tip">${esc(s.name)}<i>${s.artists.length} artist${s.artists.length>1?'s':''}</i></div>`)
+   .onPointClick(pick);
+  G.ringsData(live).ringLat('lat').ringLng('lng')
+   .ringColor(()=>t=>`rgba(255,255,255,${(1-t)*.8})`)
+   .ringMaxRadius(s=>1.2+2.4*Math.sqrt(s.artists.length/max))
+   .ringPropagationSpeed(1.4).ringRepeatPeriod(s=>1300+Math.random()*900);
+}
+
+// ---------- panel ----------
+const row=(a,i)=>`<div class="row" data-a="${i}">${a.ph?`<img src="${esc(a.ph)}" alt="" loading="lazy">`:'<div class="noimg"></div>'}
+  <div><b>${esc(a.name)}</b><small>${esc(a.genre||'')}${a.ig?` · <a href="https://instagram.com/${esc(a.ig)}" target="_blank" rel="noopener">@${esc(a.ig)}</a>`:''}${a.sp?` · <a href="${esc(a.sp)}" target="_blank" rel="noopener">Stream</a>`:''}</small></div>
+  <button class="go" aria-label="Play ${esc(a.name)}" ${a.songs.length?'':'disabled'}>▶</button></div>`;
+let shown=[];
+function list(title,kicker,sub,arr,withPlay){
+  shown=arr;
+  $('panel').innerHTML=`<div class="ph"><div class="k">${kicker}</div><h2>${esc(title)}</h2><div class="s">${sub}</div>
+    <div class="acts">${withPlay?`<button class="btn" id="playSt" ${arr.some(a=>a.songs.length)?'':'disabled'}>▶ Play all</button>`:''}<button class="btn ghost" id="toHome">All states</button></div></div>
+    <div class="pl">${arr.length?arr.map(row).join(''):`<p class="empty">No artists from ${esc(title)} yet. Spin the globe to find another state.</p>`}</div>`;
+  $('toHome').onclick=()=>{sel=null;refresh();home();G.pointOfView(startPov(),1200)};
+  const p=$('playSt');if(p)p.onclick=()=>playList(arr,0);
+  markPlaying();
+}
+function home(){
+  shown=[];
+  const live=S.filter(s=>s.artists.length).sort((a,b)=>b.artists.length-a.artists.length);
+  $('panel').innerHTML=`<div class="ph"><div class="k">Discover</div><h2>Artists across the map</h2>
+    <div class="s">${live.length?'Tap a glowing state to hear the independent artists who call it home.':'Artists are being pinned to the map. Check back soon, or browse everyone below.'}</div>
+    <div class="acts">${unplaced.length?`<button class="btn ${live.length?'ghost':''}" id="seeUn">${live.length?'Not on the map yet':'Browse all artists'} (${unplaced.length})</button>`:''}</div></div>
+    <div class="pl">${live.length?`<div class="states">${live.map(s=>`<button data-st="${s.code}"><span>${esc(s.name)}</span><small>${s.artists.length}</small></button>`).join('')}</div>`:''}</div>`;
+  const u=$('seeUn');if(u)u.onclick=()=>list(live.length?'Not on the map yet':'All artists','Discover',`${unplaced.length} artists`,unplaced,true);
+  $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>pick(byCode[b.dataset.st]));
+}
+function pick(st){
+  sel=st;refresh();
+  G.pointOfView({lat:st.lat,lng:st.lng,altitude:innerWidth<760?1.3:0.95},1200);
+  list(st.name,`State · ${st.code}`,`${st.artists.length} artist${st.artists.length===1?'':'s'}`,st.artists,true);
+  $('jump').value=st.code;
+}
+function refresh(){G.polygonCapColor(capColor).polygonAltitude(G.polygonAltitude());if(G.pointsData().length)G.pointColor(G.pointColor())}
+$('jump').onchange=e=>{const s=byCode[e.target.value];if(s)pick(s)};
+$('panel').addEventListener('click',e=>{
+  if(e.target.closest('a'))return;
+  const r=e.target.closest('.row');if(!r)return;
+  const a=shown[+r.dataset.a];if(a&&a.songs.length)playList([a],0);
+});
+
+// ---------- player ----------
+const au=$('au');
+function playList(arr,start){queue=[];arr.forEach(a=>a.songs.forEach(s=>queue.push({a,s})));playAt(start)}
+function playAt(k){
+  if(k<0||k>=queue.length)return;qi=k;const t=queue[k];
+  au.src=t.s.l;au.play().catch(()=>{});
+  const ni=$('nowImg');if(t.s.ph||t.a.ph){ni.src=t.s.ph||t.a.ph;ni.hidden=false}else ni.hidden=true;
+  $('nowT').textContent=`${t.a.name} — ${nice(t.s.f)}`;
+  $('nowS').textContent=[t.a.state?t.a.state.name:'',t.s.st?t.s.st.split(' - ')[0]:''].filter(Boolean).join(' · ')||'60-second preview';
+  markPlaying();
+}
+function markPlaying(){const cur=queue[qi];$('panel').querySelectorAll('.row').forEach(r=>{const a=shown[+r.dataset.a];r.classList.toggle('on',!!(cur&&a===cur.a))})}
+$('pp').onclick=()=>{if(!au.src){const arr=sel?sel.artists:(shown.length?shown:artists);if(arr.length)playList(arr,0);return}au.paused?au.play():au.pause()};
+$('next').onclick=()=>playAt(qi+1);$('prev').onclick=()=>playAt(Math.max(0,qi-1));
+au.addEventListener('play',()=>$('pp').textContent='❚❚');au.addEventListener('pause',()=>$('pp').textContent='▶');
+au.addEventListener('ended',()=>playAt(qi+1));
+let fails=0;au.addEventListener('playing',()=>fails=0);
+au.addEventListener('error',()=>{if(qi<0)return;if(++fails>=3){$('nowS').textContent='Several previews would not load. Try again in a moment.';return}$('nowS').textContent='Could not load this preview — skipping…';setTimeout(()=>playAt(qi+1),1200)});
+}
+</script>
+</body>
+</html>

@@ -342,12 +342,14 @@ footer{font-family:var(--fm);letter-spacing:.06em}
 footer .sym{filter:invert(1)}
 .err{color:var(--mute)}
 </style>
+<style>.lib #discoverBtn{display:flex;align-items:center;margin:8px 10px 0;min-height:48px;border-radius:10px;padding:10px 14px;text-align:left;text-decoration:none;border-color:var(--line2)!important}@media(max-width:760px){.lib #discoverBtn{margin:8px 12px 0;min-height:40px;padding:12px 14px}}</style>
 </head>
 <body>
 <div class="shell">
 <aside class="lib" aria-label="Your Library">
   <div class="lt">Your Library</div>
   <button class="btn ghost pl" id="plBtn">★ My playlist (0)</button>
+  <a class="btn ghost pl" id="discoverBtn" href="discover.html">◎ Discover by state</a>
   <div class="ls">Stations</div>
   <div class="dialw" id="dialw"><button class="dnav l" id="dl" aria-label="Previous stations">‹</button><nav class="dial" id="dial"></nav><button class="dnav r" id="dr" aria-label="More stations">›</button></div>
 </aside>
