@@ -311,7 +311,7 @@ function person(opts){const g=new T.Group();const body=new T.Group();g.add(body)
  const zip=new T.Mesh(new T.BoxGeometry(.012,.3,.01),seamM);zip.position.set(.02,1.2,.118);zip.rotation.x=-.08;body.add(zip);
  /* cropped hoodie shrug */
  const shr=lathe([[.17,0],[.205,.03],[.215,.1],[.215,.17],[.2,.22],[.15,.26],[.1,.27]],shrugM,36);shr.position.y=1.38;shr.scale.set(1.08,1,.82);body.add(shr);
- const hem=new T.Mesh(new T.TorusGeometry(.18,.012,8,40),seamM);hem.rotation.x=Math.PI/2;hem.scale.set(1.08,.82,1);hem.position.y=1.385;body.add(hem);
+ 
  const collar=new T.Mesh(new T.TorusGeometry(.12,.055,14,32),shrugM);collar.rotation.x=Math.PI/2;collar.position.y=1.64;collar.scale.set(1,.9,1);body.add(collar);
  const hood=new T.Mesh(new T.SphereGeometry(.17,24,16,0,Math.PI*2,0,Math.PI*.55),shrugM);hood.position.set(0,1.6,-.12);hood.rotation.x=-1.9;hood.scale.set(1.05,.7,1);body.add(hood);
  const neck=new T.Mesh(new T.CylinderGeometry(.042,.05,.14,16),suitM);neck.position.y=1.68;
@@ -322,7 +322,7 @@ function person(opts){const g=new T.Group();const body=new T.Group();g.add(body)
  const leg=()=>{const p=new T.Group();const m=lathe([[0,0],[.07,0],[.075,-.12],[.072,-.3],[.058,-.44],[.06,-.56],[.052,-.76],[.042,-.84],[0,-.86]],suitM,24);p.add(m);const sm=new T.Mesh(new T.BoxGeometry(.006,.82,.006),seamM);sm.position.set(.07,-.42,0);sm.rotation.z=.04;p.add(sm);const sh=new T.Mesh(new T.SphereGeometry(.058,16,10),suitM);sh.scale.set(1,.55,1.95);sh.position.set(0,-.88,.05);p.add(sh);return p};
  const lL=leg(),lR=leg();lL.position.set(-.1,.97,0);lR.position.set(.1,.97,0);lR.scale.x=-1;
  /* puffy sleeves */
- const arm=()=>{const p=new T.Group();const m=lathe([[0,.03],[.06,.02],[.085,-.08],[.095,-.22],[.09,-.38],[.075,-.5],[.06,-.56],[0,-.57]],shrugM,24);p.add(m);[-.15,-.36].forEach(y=>{const sm=new T.Mesh(new T.TorusGeometry(.093,.006,6,28),seamM);sm.rotation.x=Math.PI/2;sm.position.y=y;p.add(sm)});const cuff=new T.Mesh(new T.CylinderGeometry(.048,.05,.06,16),suitM);cuff.position.y=-.6;p.add(cuff);const h=new T.Mesh(new T.SphereGeometry(.04,14,10),suitM);h.scale.set(.8,1.2,.6);h.position.y=-.66;p.add(h);return p};
+ const arm=()=>{const p=new T.Group();const m=lathe([[0,.03],[.06,.02],[.085,-.08],[.095,-.22],[.09,-.38],[.075,-.5],[.06,-.56],[0,-.57]],shrugM,24);p.add(m);const cuff=new T.Mesh(new T.CylinderGeometry(.048,.05,.06,16),suitM);cuff.position.y=-.6;p.add(cuff);const h=new T.Mesh(new T.SphereGeometry(.04,14,10),suitM);h.scale.set(.8,1.2,.6);h.position.y=-.66;p.add(h);return p};
  const aL=arm(),aR=arm();aL.position.set(-.225,1.5,0);aR.position.set(.225,1.5,0);aL.rotation.z=.14;aR.rotation.z=-.14;
  body.add(lL,lR,aL,aR);
  const bl=new T.Mesh(new T.PlaneGeometry(.62,.62),blingM);bl.position.set(0,1.22,.15);body.add(bl);
