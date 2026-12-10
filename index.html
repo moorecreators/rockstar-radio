@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.__VER='1796924999';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
+<script>window.__VER='1796925999';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rockstar Radio · Moore Creators</title>
@@ -223,6 +223,7 @@ header .brand{display:none!important}
  .lib #plBtn{margin:10px 12px 0;min-height:40px}
  .lib .dialw{position:relative!important;top:auto!important;border:0!important}
 }
+.intro .lead{margin-bottom:6px!important}.intro .sub{max-width:none!important;white-space:nowrap}@media(max-width:760px){.intro .sub{white-space:normal}}
 </style>
 </head>
 <body>
@@ -238,8 +239,8 @@ header .brand{display:none!important}
   <div class="brand"><h1 class="logo mr" role="img" aria-label="Moore Radio"></h1></div>
   <div class="kicker">ROCKSTAR RADIO SUBMISSIONS<i class="sym"></i></div>
   <div class="intro">
-<p class="lead"><span>Over 450 independent artists.</span><span>More than 500 submissions.</span><span>One place to discover new music.</span></p>
-<p class="sub">Tune into a station and explore 60-second previews inspired by the radio experience in Vice City. Discover your next favorite artist, stream their music, and support independent talent.</p>
+<p class="lead"><span>Over 450 independent artists. More than 500 submissions.</span><span>One place to discover new music.</span></p>
+<p class="sub">Explore 60-second previews, find your next favorite artist and support independent talent.</p>
 <p class="close">Submissions close December 18, 2026.</p>
 <p class="tagline">Discover new music. Support independent artists. Stay tuned.</p>
 <ol class="how">
@@ -257,7 +258,7 @@ header .brand{display:none!important}
   <button class="btn" id="playAll">▶ Play station</button>
 </div>
 <div class="bar crow r2">
-  <div class="filters"><label><input type="checkbox" id="hideHeard"> Hide heard</label><label><input type="checkbox" id="dedupe"> Latest per artist only</label><label><input type="checkbox" id="playable"> Playable only</label></div>
+  <div class="filters" hidden style="display:none"><label><input type="checkbox" id="hideHeard"> Hide heard</label><label><input type="checkbox" id="dedupe"> Latest per artist only</label><label><input type="checkbox" id="playable"> Playable only</label></div>
   <span class="count" id="count"></span>
 </div>
 <div class="bar crow r3">
@@ -351,7 +352,7 @@ function playAt(k){
   render();
   const el=document.getElementById('c'+t.d.n);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
 }
-$('playAll').onclick=()=>{queue=tracksOf(visible());if(!queue.length){$('nowT').textContent=plMode?'Your playlist is empty':'No previews in this view yet';$('nowS').textContent=plMode?'Tap ☆ next to any song to add it':'Try another station, or tick Playable only';return}playAt(0)};
+$('playAll').onclick=()=>{queue=tracksOf(visible());if(!queue.length){$('nowT').textContent=plMode?'Your playlist is empty':'No previews in this view yet';$('nowS').textContent=plMode?'Tap ☆ next to any song to add it':'Try another station';return}playAt(0)};
 $('list').onclick=e=>{
   const p=e.target.closest('.play');
   if(p){const n=+p.dataset.n,i=+p.dataset.i;queue=tracksOf(visible());let k=queue.findIndex(t=>t.d.n===n&&t.i===i);if(k<0){const d=D.find(x=>x.n===n);if(!d.songs[i].l)return;queue=[{d,i,s:d.songs[i]}];k=0}playAt(k);return}
