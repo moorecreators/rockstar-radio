@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.__VER='1796925667';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
+<script>window.__VER='1796936794';fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j.v&&j.v!==window.__VER){const u=new URL(location.href);if(u.searchParams.get('v')!==j.v){u.searchParams.set('v',j.v);location.replace(u.toString())}}}).catch(()=>{})</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rockstar Radio · Moore Creators</title>
@@ -224,6 +224,10 @@ header .brand{display:none!important}
  .lib .dialw{position:relative!important;top:auto!important;border:0!important}
 }
 .intro .lead{margin-bottom:6px!important}.intro .sub{max-width:none!important;white-space:nowrap}@media(max-width:760px){.intro .sub{white-space:normal}}
+.phimg{display:block;width:72px;height:72px;border-radius:10px;object-fit:cover;background:#111}
+.nowimg{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;box-shadow:0 0 12px rgba(255,255,255,.25)}
+.nowimg[hidden]{display:none}
+@media(max-width:600px){.phimg{width:56px;height:56px}.nowimg{width:42px;height:42px}}
 </style>
 </head>
 <body>
@@ -273,7 +277,7 @@ header .brand{display:none!important}
 <div class="player">
   <div class="pbrand"><span class="pl0" role="img" aria-label="Moore Radio"></span></div>
   <div class="ctl"><button id="prev" aria-label="Previous">⏮</button><button id="pp" class="big" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">⏭</button></div>
-  <div class="now"><i class="sym" id="nowSym"></i><div><b class="mqw"><span id="nowT">Nothing playing</span></b><span id="nowS">Choose a station, then Play station</span></div></div>
+  <div class="now"><img id="nowImg" class="nowimg" alt="" hidden><i class="sym" id="nowSym"></i><div><b class="mqw"><span id="nowT">Nothing playing</span></b><span id="nowS">Choose a station, then Play station</span></div></div>
   <button class="pstar" id="pstar" disabled aria-label="Star this song" title="Add to my playlist">☆</button>
   <audio id="au" controls preload="none"></audio>
 </div>
@@ -333,7 +337,7 @@ function render(){
   $('count').textContent=plMode?`${tracksOf(v).length} songs in your playlist`:`${v.length} submissions · ${tracksOf(v).length} playable here`;updPl();
   const cur=queue[qi];
   $('list').innerHTML=v.length?v.map(d=>{const m=mark(d.n);return `<article class="card${cur&&cur.d.n===d.n?' playing':''}${m.heard?' heard':''}" id="c${d.n}">
-   <div class="ph phs"></div>
+   ${d.ph?`<img class="ph phimg" src="${d.ph}" alt="${esc(d.a)}" loading="lazy" decoding="async">`:'<div class="ph phs"></div>'}
    <div><div class="nm">#${d.n} · ${esc(d.a)}</div>
    <div class="meta">${esc(d.t)}</div>
    <div><span class="tag">${esc(d.g)}</span>${d.k>1?`<span class="tag dup">Submitted ${d.k}×</span>`:''}${d.sp?`<a class="tag" href="${esc(d.sp)}" target="_blank" rel="noopener">Spotify / Apple ↗</a>`:''}${igU(d.ig)?`<a class="tag ig" href="https://instagram.com/${igU(d.ig)}" target="_blank" rel="noopener">Instagram @${esc(igU(d.ig))} ↗</a>`:''}</div>
@@ -346,6 +350,7 @@ const au=$('au');
 function playAt(k){
   if(k<0||k>=queue.length)return;qi=k;const t=queue[k];
   au.src=t.s.l;au.play().catch(()=>{});
+  {const ni=$('nowImg');if(t.d.ph){ni.src=t.d.ph;ni.hidden=false;$('nowSym').style.display='none'}else{ni.hidden=true;$('nowSym').style.display=''}}
   $('nowT').textContent=`${t.d.a} — ${nice(t.s.f).replace(/\.[^.]+$/,'')}`;
   setTimeout(fitMq,50);
   $('nowS').textContent=`${k+1} of ${queue.length} · ${plMode?'My playlist':t.s.st}`;
