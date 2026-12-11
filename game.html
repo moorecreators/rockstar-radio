@@ -597,7 +597,7 @@ function frame(){requestAnimationFrame(frame);if(document.hidden)return;const dt
  netTick(t,dt,v);{const pn=performance.now();CH.bubbles.forEach((b,k)=>{if(pn>b.until){b.obj.remove(b.sp);b.sp.material.map.dispose();CH.bubbles.delete(k)}})}updateRooms(t,dt);if(!(frameN%2))ROOMS.forEach(R=>drawMonitor(R,t));
  const zn=zoneName();if(zn!==zoneTxt){zoneTxt=zn;$('zn').textContent=zn}
  glowM.uniforms.t.value=t;
- for(const q of FLOAT){q.f.position.y=q.y0+Math.sin(t*.6+q.ph)*.12;q.f.rotation.y+=dt*.03*Math.sin(q.ph);q.f.userData.b.rotation.x=Math.sin(t*.4+q.ph)*.03}
+ if(ALIEN){ALIEN.grp.position.y=ALIEN.AY+Math.sin(t*.35)*.12;ALIEN.grp.rotation.z=Math.sin(t*.27)*.025;ALIEN.halo.quaternion.copy(cam.quaternion);ALIEN.halo.quaternion.premultiply(ALIEN.grp.quaternion.clone().invert());if(typeof NK==='number'){ALIEN.am.uniforms.uN.value=NK;ALIEN.hl.color.setRGB(1,.97-.2*NK,.92+.08*NK)}}for(const q of FLOAT){q.f.position.y=q.y0+Math.sin(t*.6+q.ph)*.12;q.f.rotation.y+=dt*.03*Math.sin(q.ph);q.f.userData.b.rotation.x=Math.sin(t*.4+q.ph)*.03}
  for(const n of NPC){const b=n.p.userData.body;b.position.y=Math.sin(t*1.4+n.ph)*.008;b.rotation.y=Math.sin(t*.3+n.ph)*.05}
  if(dust){const a=dust.geometry.attributes.position;for(let i=0;i<a.count;i+=7){let y=a.getY(i)+dt*.05;if(y>H)y=0;a.setY(i,y)}a.needsUpdate=true;dust.rotation.y=Math.sin(t*.05)*.02}
  if(!(frameN++%3))drawMini();
@@ -617,6 +617,31 @@ cam.position.set(P.x+Math.sin(camYaw)*camDist,2.6,P.z+Math.cos(camYaw)*camDist);
 scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m.color&&!m.userData.lin&&!(m.isMeshBasicMaterial&&m.toneMapped===false)){m.color.convertSRGBToLinear();m.userData.lin=1}});const g=o.geometry;if(g&&g.attributes&&g.attributes.color&&!g.userData.lin){const c=g.attributes.color,t=new T.Color();for(let i=0;i<c.count;i++){t.setRGB(c.getX(i),c.getY(i),c.getZ(i)).convertSRGBToLinear();c.setXYZ(i,t.r,t.g,t.b)}g.userData.lin=1}});
 [hemi.color,hemi.groundColor,sun.color,bounce.color].forEach(c=>c.convertSRGBToLinear());
 scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.dm)o.customDepthMaterial=o.material.userData.dm});
+/* ---------- giant glowing inflatable alien head, hung from the dome ---------- */
+var ALIEN;{const AX=10.5,AZ=-7.5,e=Math.min(.95,Math.hypot(AX/RX,AZ/RZ)),ceil=H*Math.pow(1-e*e,1/2.2)-.2,AS=2.85,AY=ceil-1.18*AS-.35;
+ const g=new T.SphereGeometry(1,128,96),p=g.attributes.position,v=new T.Vector3();
+ const eyeM=(x,y,z)=>{if(z<.05)return 0;const s=Math.sign(x)||1;const ex=x*s-.36,ey=y+.12;const ca=Math.cos(.55),sa=Math.sin(.55);const u=ex*ca-ey*sa,w=ex*sa+ey*ca;const d=(u/.31)**2+(w/.17)**2;return Math.max(0,1-d)};
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const y=v.y;
+  const wide=y>-.1?1:.42+.58*Math.pow(1-Math.min(1,(-.1-y)/.95),1.4);let x=v.x*wide*1.02,z=v.z*(y>-.1?1:.5+.5*wide);
+  let yy=y>0?y*1.18:y*1.32;if(y<-.55)z+=(-.55-y)*.35*Math.max(0,v.z);
+  const em=eyeM(x,yy,z);const k=1-em*.12;x*=k;z*=k;
+  x+=Math.sin(y*9)*.006;p.setXYZ(i,x,yy,z)}
+ g.computeVertexNormals();
+ const am=new T.ShaderMaterial({uniforms:{uN:{value:0},t:glowM.uniforms.t},
+  vertexShader:'varying vec3 vO;varying vec3 vN;varying vec3 vV;void main(){vO=position;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'uniform float uN;uniform float t;varying vec3 vO;varying vec3 vN;varying vec3 vV;'+
+  'float eye(vec3 q){if(q.z<.05)return 0.;float s=q.x<0.?-1.:1.;float ex=q.x*s-.36,ey=q.y+.14;float ca=cos(.55),sa=sin(.55);float u=ex*ca-ey*sa,w=ex*sa+ey*ca;return smoothstep(1.,.72,(u/.3)*(u/.3)+(w/.16)*(w/.16));}'+
+  'void main(){float f=clamp(dot(normalize(vN),normalize(vV)),0.,1.);vec3 body=mix(vec3(.6,.6,.66),vec3(1.18,1.15,1.1),pow(f,.7));'+
+  'float a=atan(vO.x,vO.z);float sm=abs(fract(a/6.2832*14.)-.5);float seam=smoothstep(.022,0.,sm)*.2;float lat=abs(fract((vO.y+2.)*2.6)-.5);seam+=smoothstep(.025,0.,lat)*.09;'+
+  'float puff=.07*(abs(sin(a*7.))-.5)*-1.;vec3 c=body*(1.-seam+puff);float e=eye(vO);vec3 ec=mix(vec3(.08,.08,.1),vec3(.05,.55,.6)*(1.+.3*sin(t*1.2)),uN);c=mix(c,ec,e*.92);'+
+  'c+=vec3(.15,.35,.4)*uN*(1.-f)*.8;gl_FragColor=vec4(c,1.);}'});
+ const head=new T.Mesh(g,am);head.scale.set(AS,AS,AS);
+ const grp=new T.Group();grp.add(head);grp.position.set(AX,AY,AZ);grp.rotation.y=Math.atan2(-AX,-AZ)+.35;scene.add(grp);
+ const top=AY+AS*1.18;const cab=new T.Mesh(new T.CylinderGeometry(.02,.02,ceil-top+.4,6),new T.MeshStandardMaterial({color:0x2a2622,roughness:.6}));cab.position.set(AX,(ceil+top)/2,AZ);scene.add(cab);
+ const hl=new T.PointLight(0xfff6ea,1.3,22,1.6);hl.position.set(AX,AY-AS*1.5,AZ);scene.add(hl);
+ const halo=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,uniforms:{uN:am.uniforms.uN},vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uN;varying vec2 u;void main(){float d=length(u);float a=smoothstep(1.,.25,d)*(.16+.22*uN);vec3 c=mix(vec3(1.,.97,.92),vec3(.6,.95,1.),uN);gl_FragColor=vec4(c*a,a);}'}));
+ halo.scale.set(AS*4.2,AS*4.6,1);halo.position.set(0,0,0);grp.add(halo);
+ ALIEN={grp,head,halo,am,hl,AY};}
 /* ---------- night mode: dark sandstone, bioluminescent glow ---------- */
 const NU={uN:{value:0},uT:{value:0}};let NK=0,NTG=0;
 {const GL='\nvec3 wp=vWP;float n1=sin(wp.x*.55+sin(wp.z*.31+wp.y*.27)*2.4)+sin(wp.z*.6+sin(wp.x*.37-wp.y*.2)*2.1)+.6*sin(wp.y*.9+wp.x*.21-wp.z*.17);'+
