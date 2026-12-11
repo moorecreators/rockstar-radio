@@ -611,7 +611,7 @@ cam.position.set(P.x+Math.sin(camYaw)*camDist,2.6,P.z+Math.cos(camYaw)*camDist);
 scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m.color&&!m.userData.lin&&!(m.isMeshBasicMaterial&&m.toneMapped===false)){m.color.convertSRGBToLinear();m.userData.lin=1}});const g=o.geometry;if(g&&g.attributes&&g.attributes.color&&!g.userData.lin){const c=g.attributes.color,t=new T.Color();for(let i=0;i<c.count;i++){t.setRGB(c.getX(i),c.getY(i),c.getZ(i)).convertSRGBToLinear();c.setXYZ(i,t.r,t.g,t.b)}g.userData.lin=1}});
 [hemi.color,hemi.groundColor,sun.color,bounce.color].forEach(c=>c.convertSRGBToLinear());
 /* ---------- night mode: dark sandstone, bioluminescent glow ---------- */
-const NU={uN:{value:0},uT:{value:0}};let NK=0,NTG=store.get('mcg-night')==='1'?1:0;NK=NTG;
+const NU={uN:{value:0},uT:{value:0}};let NK=0,NTG=0;
 {const GL='\nvec3 wp=vWP;float n1=sin(wp.x*.55+sin(wp.z*.31+wp.y*.27)*2.4)+sin(wp.z*.6+sin(wp.x*.37-wp.y*.2)*2.1)+.6*sin(wp.y*.9+wp.x*.21-wp.z*.17);'+
  'float vein=smoothstep(.05,0.,abs(n1))*.85+smoothstep(.3,0.,abs(n1))*.12;float n2=sin(wp.x*1.7+sin(wp.z*1.3)*1.5)*sin(wp.z*1.9+sin(wp.x*1.1+wp.y)*1.4);vein+=smoothstep(.02,0.,abs(n2))*.18*step(.55,sin(wp.x*.3+wp.z*.4)*.5+.5);'+
  'vec3 cl=floor(wp*2.2);float hh=fract(sin(dot(cl,vec3(12.9898,78.233,37.719)))*43758.5453);vec3 fq=fract(wp*2.2)-.5;float sp=step(.94,hh)*smoothstep(.2,0.,length(fq))*(.55+.45*sin(uT*2.+hh*40.));'+
@@ -647,7 +647,7 @@ function nightTick(dt,t){NK+=(NTG-NK)*(1-Math.exp(-dt*2.2));if(Math.abs(NTG-NK)<
   if(shaft)shaft.visible=k<.6;if(dust)dust.visible=k<.6;NGT.visible=spores.visible=k>.01;visorM.emissive.setRGB(.01,.17,.2).multiplyScalar(k);G.classList.toggle('night',NTG===1)}
  if(NGT.visible){const pu=.8+.2*Math.sin(t*1.1);NGT.children.forEach(o=>{if(o.isMesh)o.material.opacity=NK*pu});nLights.forEach((L,i)=>L.intensity=1.6*NK*(.75+.25*Math.sin(t*1.3+i)))}}
 const nightUI=()=>{$('ntT').textContent=NTG?'Day':'Night';$('nt').setAttribute('aria-pressed',NTG?'true':'false')};
-$('nt').addEventListener('click',()=>{NTG=NTG?0:1;store.set('mcg-night',NTG?'1':'0');nightUI();G.focus({preventScroll:true})});nightUI();
+$('nt').addEventListener('click',()=>{NTG=NTG?0:1;nightUI();G.focus({preventScroll:true})});nightUI();
 host.__P=P;host.__R=ROOMS;host.__night=v=>{NTG=v?1:0;NK=NTG;nightUI()};
 frame();
 const ready=()=>{labels();drawStudioScreens();$('ld').textContent='Best with headphones';$('gOn').disabled=false};
