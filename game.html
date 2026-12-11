@@ -168,9 +168,12 @@ const tunN=x=>{const e=.01,t=new T.Vector2(2*e,tunZ(x+e)-tunZ(x-e)).normalize();
 const HOLES=[.3,.56,.8].map(f=>{const x=RX-1.5+f*ENT.len;return{x,z:tunZ(x)}});
 {const NS=90,NA=44,pos=[],col=[],idx=[];const cA=new T.Color(0xcdb092),cB=new T.Color(0xe8dccd),c=new T.Color();
  for(let i=0;i<=NS;i++){const x=RX-1.5+i/NS*ENT.len,z=tunZ(x),n2=tunN(x);for(let j=0;j<=NA;j++){const a=-.1*Math.PI+j/NA*1.2*Math.PI;const nn=1+fbm(x*.35,a*1.3,4)*.09;let lat=Math.cos(a)*ENT.w*nn,y=Math.sin(a)*ENT.h*nn;if(y<0)y*=.25;const px=x+n2.x*lat,pz=z+n2.y*lat;pos.push(px,y,pz);c.copy(cA).lerp(cB,Math.min(1,Math.max(0,y/ENT.h)));c.offsetHSL(0,0,Math.sin(y*6+fbm(x*.4,y*.3,2)*3)*.015);col.push(c.r,c.g,c.b)}}
- for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+1,cc=a+NA+1,d=cc+1;const cx=(pos[a*3]+pos[d*3])/2,cy=(pos[a*3+1]+pos[d*3+1])/2,cz=(pos[a*3+2]+pos[d*3+2])/2;if(cy>ENT.h*.62&&HOLES.some(h=>Math.hypot(cx-h.x,(cz-h.z)*1.25)<1.05))continue;idx.push(a,b,cc,b,d,cc)}
+ for(let i=0;i<NS;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+1,cc=a+NA+1,d=cc+1;const cx=(pos[a*3]+pos[d*3])/2,cy=(pos[a*3+1]+pos[d*3+1])/2,cz=(pos[a*3+2]+pos[d*3+2])/2;idx.push(a,b,cc,b,d,cc)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
- const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,shadowSide:T.DoubleSide}));m.castShadow=m.receiveShadow=true;TG.add(m);
+ const HC='if(vLP.y>'+(ENT.h*.62).toFixed(3)+'&&('+HOLES.map(h=>'length(vec2(vLP.x-('+h.x.toFixed(3)+'),(vLP.z-('+h.z.toFixed(3)+'))*1.25))<1.05').join('||')+'))discard;';
+ const holeCut=s=>{s.vertexShader='varying vec3 vLP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position;');s.fragmentShader='varying vec3 vLP;\n'+s.fragmentShader.replace('void main() {','void main() {\n'+HC)};
+ const tm=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,side:T.DoubleSide,shadowSide:T.DoubleSide});tm.onBeforeCompile=holeCut;tm.userData.key='hole';tm.customProgramCacheKey=()=>'hole';
+ const m=new T.Mesh(g,tm);m.castShadow=m.receiveShadow=true;const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});dm.onBeforeCompile=holeCut;dm.customProgramCacheKey=()=>'holed';m.customDepthMaterial=dm;tm.userData.dm=dm;TG.add(m);
  {const segs=[];[1,-1].forEach(sd=>{const seg=[];for(let i=0;i<=200;i++){const x=RX-1.2+i/200*(ENT.len-1.6),n2=tunN(x),lat=sd*ENT.w*.95;const p=new T.Vector3(x+n2.x*lat,0,tunZ(x)+n2.y*lat);seg.push({p,n:new T.Vector3(-sd*n2.x,0,-sd*n2.y),y:floorH(p.x,p.z)-.02})}segs.push(seg)});cove(segs,.75,0xcdb092,0xdcc5a8)}
  /* cove light strip */
  const pts=[];for(let i=0;i<=60;i++){const x=RX+.5+i/60*(ENT.len-3.5),n2=tunN(x),lat=-(ENT.w-.32);pts.push(new T.Vector3(x+n2.x*lat,.18,tunZ(x)+n2.y*lat))}
@@ -610,6 +613,7 @@ cam.position.set(P.x+Math.sin(camYaw)*camDist,2.6,P.z+Math.cos(camYaw)*camDist);
 /* convert authored sRGB colours to linear once */
 scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(m.color&&!m.userData.lin&&!(m.isMeshBasicMaterial&&m.toneMapped===false)){m.color.convertSRGBToLinear();m.userData.lin=1}});const g=o.geometry;if(g&&g.attributes&&g.attributes.color&&!g.userData.lin){const c=g.attributes.color,t=new T.Color();for(let i=0;i<c.count;i++){t.setRGB(c.getX(i),c.getY(i),c.getZ(i)).convertSRGBToLinear();c.setXYZ(i,t.r,t.g,t.b)}g.userData.lin=1}});
 [hemi.color,hemi.groundColor,sun.color,bounce.color].forEach(c=>c.convertSRGBToLinear());
+scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.dm)o.customDepthMaterial=o.material.userData.dm});
 /* ---------- night mode: dark sandstone, bioluminescent glow ---------- */
 const NU={uN:{value:0},uT:{value:0}};let NK=0,NTG=0;
 {const GL='\nvec3 wp=vWP;float n1=sin(wp.x*.55+sin(wp.z*.31+wp.y*.27)*2.4)+sin(wp.z*.6+sin(wp.x*.37-wp.y*.2)*2.1)+.6*sin(wp.y*.9+wp.x*.21-wp.z*.17);'+
@@ -620,7 +624,7 @@ const NU={uN:{value:0},uT:{value:0}};let NK=0,NTG=0;
  'float tr=pow(.5+.5*sin(wp.x*.42+wp.z*.33+wp.y*.5-uT*2.4),14.)+pow(.5+.5*sin(-wp.x*.31+wp.z*.47-wp.y*.4-uT*1.8+2.),16.);'+
  'totalEmissiveRadiance+=gc*(vein*(pu*.75+tr*3.2)+sp*2.6)*uN+vec3(.8,1.,1.)*smoothstep(.03,0.,abs(n1))*tr*.9*uN;\n';
  const seen=new Set();scene.traverse(o=>{const m=o.material;if(!o.isMesh||!m||!m.isMeshStandardMaterial||!m.vertexColors||m.roughness<.9||seen.has(m))return;seen.add(m);
-  m.onBeforeCompile=s=>{s.uniforms.uN=NU.uN;s.uniforms.uT=NU.uT;
+  const prevC=m.onBeforeCompile,ck='night'+(m.userData.key||'');m.customProgramCacheKey=()=>ck;m.onBeforeCompile=s=>{prevC.call(m,s);s.uniforms.uN=NU.uN;s.uniforms.uT=NU.uT;
    s.vertexShader='varying vec3 vWP;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
    s.fragmentShader='uniform float uN;uniform float uT;varying vec3 vWP;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>'+GL)};m.needsUpdate=true})}
 /* night sky with stars */
@@ -648,7 +652,7 @@ function nightTick(dt,t){NK+=(NTG-NK)*(1-Math.exp(-dt*2.2));if(Math.abs(NTG-NK)<
  if(NGT.visible){const pu=.8+.2*Math.sin(t*1.1);NGT.children.forEach(o=>{if(o.isMesh)o.material.opacity=NK*pu});nLights.forEach((L,i)=>L.intensity=1.6*NK*(.75+.25*Math.sin(t*1.3+i)))}}
 const nightUI=()=>{$('ntT').textContent=NTG?'Day':'Night';$('nt').setAttribute('aria-pressed',NTG?'true':'false')};
 $('nt').addEventListener('click',()=>{NTG=NTG?0:1;nightUI();G.focus({preventScroll:true})});nightUI();
-host.__P=P;host.__R=ROOMS;host.__night=v=>{NTG=v?1:0;NK=NTG;nightUI()};
+host.__P=P;host.__R=ROOMS;host.__cam=v=>{introT=1;camYaw=v.y;camPitch=v.p;tDist=v.d};host.__night=v=>{NTG=v?1:0;NK=NTG;nightUI()};
 frame();
 const ready=()=>{labels();drawStudioScreens();$('ld').textContent='Best with headphones';$('gOn').disabled=false};
 Promise.race([document.fonts?Promise.all([document.fonts.load('64px Michroma'),document.fonts.load('40px VT323')]):Promise.resolve(),new Promise(r=>setTimeout(r,2500))]).then(()=>{if(LOGO.complete)ready();else{LOGO.onload=ready;setTimeout(ready,1500)}});
