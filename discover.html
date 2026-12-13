@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DISCOVER + · Moore Creators</title>
+<title>GLOBAL + · Moore Creators</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Oxanium:wght@400;500;600&family=VT323&display=swap">
 <style>
@@ -27,7 +27,6 @@ a{color:inherit}
 .title{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2;text-align:center;pointer-events:none}
 .title h1{margin:0;font:400 clamp(18px,2.6vw,30px)/1 var(--ft);letter-spacing:.18em}
 .title p{margin:8px 0 0;font:14px/1 var(--fm);letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
-.jump{margin-top:10px;background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;font:13px/1 var(--fs);cursor:pointer;max-width:220px}
 
 /* side panel */
 .panel{position:fixed;z-index:4;top:120px;right:16px;bottom:112px;width:min(380px,32vw);background:rgba(239,236,231,.94);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(18,18,18,.08)}
@@ -83,28 +82,45 @@ audio{width:100%;height:40px}
   .ctl button{width:40px;height:40px}.ctl button.big{width:48px;height:48px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.search{margin-top:10px;display:flex;gap:6px;justify-content:center;pointer-events:auto}
+.search input{width:min(300px,70vw);background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:9px 16px;font:13.5px/1 var(--fs);outline:none}
+.search input:focus{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 8px 4px}
+.chips button{display:inline-flex;gap:8px;align-items:baseline;border:1px solid var(--line2);background:transparent;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px}
+.chips button:hover,.chips button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.chips small{font-family:var(--fm);font-size:14px;line-height:1;opacity:.7}
+.sub{font:12px/1 var(--fm);letter-spacing:.12em;color:var(--mute);text-transform:uppercase;padding:12px 10px 2px}
+.stats{display:flex;gap:18px;margin-top:10px}
+.stats div{font:12px/1.2 var(--fm);letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.stats b{display:block;font:400 20px/1 var(--ft);color:var(--ink);letter-spacing:.04em;margin-bottom:4px}
+.rank{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:10px 8px;cursor:pointer;text-align:left;font-size:14px}
+.rank:hover{background:var(--bg2)}
+.rank i{font-style:normal;font-family:var(--fm);font-size:15px;color:var(--mute)}
+.rank small{font-family:var(--fm);font-size:15px;color:var(--mute)}
+.bar{height:3px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.bar span{display:block;height:100%;background:var(--ink)}
 </style>
 </head>
 <body>
-<div id="globe" aria-label="Globe of artists by state"></div>
+<div id="globe" aria-label="Globe of artists around the world"></div>
 <div class="loading" id="loading">Tuning the globe…</div>
 
 <div class="hud">
-  <div><b>MOORE CREATORS +</b><br>// DISCOVER<br><a class="back" href="./">‹ Back to radio</a></div>
-  <div class="r"><b>SECTOR 05</b> / 09<br>ARTISTS · BY STATE<br><span id="stat"></span></div>
+  <div><b>MOORE CREATORS +</b><br>// GLOBAL<br><a class="back" href="./">‹ Back to radio</a></div>
+  <div class="r"><b>SECTOR 05</b> / 09<br>ARTISTS · AROUND THE WORLD<br><span id="stat"></span></div>
 </div>
 
 <div class="title">
-  <h1>DISCOVER +</h1>
-  <p>Spin the globe · tap a state</p>
-  <select class="jump" id="jump" aria-label="Jump to a state" style="pointer-events:auto"><option value="">Jump to a state…</option></select>
+  <h1>GLOBAL +</h1>
+  <p>Spin the globe · tap a country</p>
+  <div class="search"><input id="q" list="ql" placeholder="Search a country, city or artist" aria-label="Search a country, city or artist"><datalist id="ql"></datalist></div>
 </div>
 
 <aside class="panel" id="panel" aria-live="polite"></aside>
 
 <div class="player">
   <div class="ctl"><button id="prev" aria-label="Previous">⏮</button><button id="pp" class="big" aria-label="Play or pause">▶</button><button id="next" aria-label="Next">⏭</button></div>
-  <div class="now"><img id="nowImg" alt="" hidden><div><b id="nowT">Nothing playing</b><span id="nowS">Pick a state to hear its artists</span></div></div>
+  <div class="now"><img id="nowImg" alt="" hidden><div><b id="nowT">Nothing playing</b><span id="nowS">Pick a country to hear its artists</span></div></div>
   <audio id="au" controls preload="none"></audio>
 </div>
 
@@ -112,133 +128,203 @@ audio{width:100%;height:40px}
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2"></script>
 <script>
 {
+// Where artists can ask to be pinned (opens in a new tab)
+const PIN_URL='https://moorecreators.com/collab';
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nice=f=>{try{f=decodeURIComponent(f)}catch(e){}return String(f).replace(/\.[^.]+$/,'')};
 const igU=v=>{v=String(v||'').trim();const m=v.match(/instagram\.com\/([A-Za-z0-9._]{1,30})/i);if(m)v=m[1];v=v.replace(/^@+/,'').replace(/[\/?#].*$/,'').trim();return /^[A-Za-z0-9._]{1,30}$/.test(v)?v:''};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 
-// US states: code, name, label point
+// ---------- US states (kept as an extra level inside the USA) ----------
 const S=[["AL","Alabama",32.8,-86.8],["AK","Alaska",64.2,-152.5],["AZ","Arizona",34.3,-111.7],["AR","Arkansas",34.9,-92.4],["CA","California",37.2,-119.5],["CO","Colorado",39.0,-105.5],["CT","Connecticut",41.6,-72.7],["DE","Delaware",39.0,-75.5],["DC","District of Columbia",38.9,-77.03],["FL","Florida",28.6,-82.4],["GA","Georgia",32.7,-83.4],["HI","Hawaii",20.8,-156.3],["ID","Idaho",44.4,-114.6],["IL","Illinois",40.0,-89.2],["IN","Indiana",39.9,-86.3],["IA","Iowa",42.1,-93.5],["KS","Kansas",38.5,-98.4],["KY","Kentucky",37.5,-85.3],["LA","Louisiana",31.1,-92.0],["ME","Maine",45.4,-69.2],["MD","Maryland",39.0,-76.8],["MA","Massachusetts",42.3,-71.8],["MI","Michigan",44.3,-85.4],["MN","Minnesota",46.3,-94.3],["MS","Mississippi",32.7,-89.7],["MO","Missouri",38.4,-92.5],["MT","Montana",47.0,-109.6],["NE","Nebraska",41.5,-99.8],["NV","Nevada",39.3,-116.6],["NH","New Hampshire",43.7,-71.6],["NJ","New Jersey",40.2,-74.7],["NM","New Mexico",34.4,-106.1],["NY","New York",42.9,-75.5],["NC","North Carolina",35.6,-79.4],["ND","North Dakota",47.5,-100.5],["OH","Ohio",40.3,-82.8],["OK","Oklahoma",35.6,-97.5],["OR","Oregon",43.9,-120.6],["PA","Pennsylvania",40.9,-77.8],["RI","Rhode Island",41.7,-71.5],["SC","South Carolina",33.9,-80.9],["SD","South Dakota",44.4,-100.2],["TN","Tennessee",35.9,-86.4],["TX","Texas",31.5,-99.3],["UT","Utah",39.3,-111.7],["VT","Vermont",44.1,-72.7],["VA","Virginia",37.5,-78.9],["WA","Washington",47.4,-120.5],["WV","West Virginia",38.6,-80.6],["WI","Wisconsin",44.6,-89.9],["WY","Wyoming",43.0,-107.5],["PR","Puerto Rico",18.2,-66.5]]
-  .map(([code,name,lat,lng])=>({code,name,lat,lng,artists:[]}));
-const byCode={},byName={};S.forEach(s=>{byCode[s.code]=s;byName[s.name.toLowerCase()]=s});
-const toState=v=>{v=String(v||'').trim();if(!v)return null;return byCode[v.toUpperCase()]||byName[v.toLowerCase().replace(/\s+/g,' ')]||null};
+  .map(([code,name,lat,lng])=>({kind:'state',code,name,lat,lng,artists:[],cities:{}}));
+const stCode={},stName={};S.forEach(s=>{stCode[s.code]=s;stName[norm(s.name)]=s});
+const toState=v=>{v=String(v||'').trim();if(!v)return null;return stCode[v.toUpperCase()]||stName[norm(v)]||null};
 
-let artists=[],unplaced=[],sel=null,queue=[],qi=-1,hoverPoly=null;
+// ---------- countries ----------
+const USA='United States of America';
+const ALIAS={'usa':USA,'us':USA,'u s':USA,'u s a':USA,'united states':USA,'america':USA,'uk':'United Kingdom','u k':'United Kingdom','england':'United Kingdom','scotland':'United Kingdom','wales':'United Kingdom','northern ireland':'United Kingdom','great britain':'United Kingdom','britain':'United Kingdom','russian federation':'Russia','dominican republic':'Dominican Rep.','drc':'Dem. Rep. Congo','dr congo':'Dem. Rep. Congo','democratic republic of the congo':'Dem. Rep. Congo','congo kinshasa':'Dem. Rep. Congo','congo brazzaville':'Congo','republic of the congo':'Congo','south sudan':'S. Sudan','ivory coast':"Côte d'Ivoire",'cote d ivoire':"Côte d'Ivoire",'czech republic':'Czechia','bosnia':'Bosnia and Herz.','bosnia and herzegovina':'Bosnia and Herz.','central african republic':'Central African Rep.','north macedonia':'Macedonia','korea':'South Korea','republic of korea':'South Korea','uae':'United Arab Emirates','u a e':'United Arab Emirates','swaziland':'eSwatini','eswatini':'eSwatini','holland':'Netherlands','the netherlands':'Netherlands','the bahamas':'Bahamas','trinidad':'Trinidad and Tobago','equatorial guinea':'Eq. Guinea','solomon islands':'Solomon Is.','western sahara':'W. Sahara','timor leste':'Timor-Leste','east timor':'Timor-Leste'};
+// better camera centres for countries whose outline is spread out
+const CENTER={'Russia':[61,98],[USA]:[39,-98],'Canada':[58,-100],'France':[46.6,2.4],'Norway':[62,10],'United Kingdom':[54,-2.5],'Chile':[-33,-71],'New Zealand':[-41,174],'Indonesia':[-2.5,118],'Japan':[37,138],'Fiji':[-17.8,178],'Kiribati':[1.8,-157.4],'Brazil':[-12,-52],'Australia':[-25,134],'China':[35,104],'India':[22,79],'Mexico':[23,-102],'Netherlands':[52.2,5.3],'Denmark':[56,10]};
+const C={};const cKey={};let land=[],usStates=[];
+const country=name=>{const f=cKey[norm(name)]||cKey[norm(ALIAS[norm(name)]||'')];return f?C[f]:null};
+
+let artists=[],unplaced=[],sel=null,hover=null,queue=[],qi=-1,shown=[];
+const allCities=[];
 
 // ---------- data ----------
 const ver=fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>j.v).catch(()=>Date.now());
-Promise.all([
-  ver.then(v=>fetch('data.json?v='+v).then(r=>r.json())),
-  ver.then(v=>fetch('states.json?v='+v).then(r=>r.ok?r.json():[]).catch(()=>[]))
-]).then(([D,M])=>{
-  const map={};(Array.isArray(M)?M:[]).forEach(e=>{const k=(igU(e.ig)||e.artist||'').toLowerCase();if(k&&e.state)map[k]=e.state});
-  const g={};
-  D.forEach(d=>{const key=(igU(d.ig)||d.a||('#'+d.n)).toLowerCase();
-    const a=g[key]||(g[key]={key,name:d.a,ig:igU(d.ig),genre:d.g,ph:d.ph,sp:d.sp,songs:[],state:null});
-    if(!a.ph&&d.ph)a.ph=d.ph;
-    d.songs.forEach(s=>{if(s.l&&!a.songs.some(x=>x.l===s.l))a.songs.push({...s,ph:d.ph||a.ph})});
-    a.state=a.state||toState(d.state)||toState(map[key])||toState(map[(d.a||'').toLowerCase()]);
-  });
-  artists=Object.values(g).sort((a,b)=>a.name.localeCompare(b.name));
-  artists.forEach(a=>a.state?a.state.artists.push(a):unplaced.push(a));
-  const placed=artists.length-unplaced.length,nStates=S.filter(s=>s.artists.length).length;
-  $('stat').textContent=placed?`${placed} artists · ${nStates} states`:`${artists.length} artists`;
-  $('jump').innerHTML+=S.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${s.code}">${esc(s.name)}${s.artists.length?' · '+s.artists.length:''}</option>`).join('');
-  home();drawData();
-}).catch(()=>{$('panel').innerHTML='<p class="empty">Could not load the artists. Try again in a moment.</p>'});
-
-// ---------- globe ----------
-const el=$('globe');
-// globe.gl ≥2.30 takes the element in its constructor; older builds return a function to call with it
-let G;try{G=new Globe(el,{animateIn:true})}catch(e){G=Globe()}
-if(!el.querySelector('canvas')&&typeof G==='function')G=G(el);
-G.backgroundColor('rgba(0,0,0,0)').width(innerWidth).height(innerHeight)
- .showAtmosphere(true).atmosphereColor('#ffffff').atmosphereAltitude(0.12)
- .showGraticules(true);
-try{const m=G.globeMaterial();m.color.set('#121212');if(m.emissive)m.emissive.set('#0c0c0c');if('shininess' in m)m.shininess=4}catch(e){}
-addEventListener('resize',()=>G.width(innerWidth).height(innerHeight));
-const startPov=()=>innerWidth<760?{lat:30,lng:-97,altitude:2.6}:{lat:37,lng:-104,altitude:1.75};
-G.pointOfView({lat:20,lng:-40,altitude:3.4});
-setTimeout(()=>G.pointOfView(startPov(),2200),300);
-
-const capColor=f=>{const st=f.properties.st;
-  if(!st)return 'rgba(201,195,186,.16)';
-  if(st===sel)return 'rgba(239,236,231,.92)';
-  if(f===hoverPoly)return 'rgba(239,236,231,.55)';
-  return st.artists.length?'rgba(239,236,231,.30)':'rgba(201,195,186,.20)'};
-let land=[],states=[];
-Promise.all([
+const geo=Promise.all([
   fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()),
   fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(r=>r.json())
 ]).then(([w,u])=>{
-  land=topojson.feature(w,w.objects.countries).features.filter(f=>f.id!=='840'&&f.properties.name!=='Antarctica');
-  states=topojson.feature(u,u.objects.states).features;
-  states.forEach(f=>f.properties.st=byName[(f.properties.name||'').toLowerCase()]||null);
-  $('loading').remove();
-  G.polygonsData([...land,...states])
-   .polygonAltitude(f=>f.properties.st?(f.properties.st===sel?0.02:0.008):0.004)
-   .polygonCapColor(capColor)
-   .polygonSideColor(()=>'rgba(239,236,231,.08)')
-   .polygonStrokeColor(f=>f.properties.st?'rgba(239,236,231,.55)':'rgba(239,236,231,.18)')
-   .polygonsTransitionDuration(250)
-   .polygonLabel(f=>{const st=f.properties.st;return st?`<div class="tip">${esc(st.name)}<i>${st.artists.length||'—'}</i></div>`:''})
-   .onPolygonHover(f=>{hoverPoly=f&&f.properties.st?f:null;el.style.cursor=hoverPoly?'pointer':'';G.polygonCapColor(capColor)})
-   .onPolygonClick(f=>{if(f.properties.st)pick(f.properties.st)});
-}).catch(()=>{const l=$('loading');if(l)l.textContent='Map outlines could not load';});
+  topojson.feature(w,w.objects.countries).features.forEach(f=>{
+    const name=f.properties.name;if(!name||name==='Antarctica')return;
+    const c=C[name]={kind:'country',name,feat:f,artists:[],cities:{},lat:0,lng:0};
+    cKey[norm(name)]=name;
+    const ctr=CENTER[name]||centroid(f.geometry);c.lat=ctr[0];c.lng=ctr[1];f.properties.c=c;
+    if(f.id!=='840')land.push(f);
+  });
+  usStates=topojson.feature(u,u.objects.states).features;
+  usStates.forEach(f=>{f.properties.st=stName[norm(f.properties.name)]||null});
+});
+function centroid(g){let best=null,area=-1;const polys=g.type==='Polygon'?[g.coordinates]:g.coordinates;
+  polys.forEach(p=>{const r=p[0];let a=0;for(let i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];a=Math.abs(a);if(a>area){area=a;best=r}});
+  let x=0,y=0;best.forEach(p=>{x+=p[0];y+=p[1]});return [y/best.length,x/best.length]}
 
-function drawData(){
-  const live=S.filter(s=>s.artists.length);
-  const max=Math.max(1,...live.map(s=>s.artists.length));
-  G.pointsData(live).pointLat('lat').pointLng('lng')
-   .pointColor(s=>s===sel?'#ffffff':'#f3efe8')
-   .pointAltitude(s=>0.03+0.22*s.artists.length/max)
-   .pointRadius(s=>0.28+0.5*Math.sqrt(s.artists.length/max))
-   .pointsMerge(false).pointsTransitionDuration(600)
-   .pointLabel(s=>`<div class="tip">${esc(s.name)}<i>${s.artists.length} artist${s.artists.length>1?'s':''}</i></div>`)
-   .onPointClick(pick);
-  G.ringsData(live).ringLat('lat').ringLng('lng')
-   .ringColor(()=>t=>`rgba(255,255,255,${(1-t)*.8})`)
-   .ringMaxRadius(s=>1.2+2.4*Math.sqrt(s.artists.length/max))
-   .ringPropagationSpeed(1.4).ringRepeatPeriod(s=>1300+Math.random()*900);
+Promise.all([
+  ver.then(v=>fetch('data.json?v='+v).then(r=>r.json())),
+  ver.then(v=>fetch('locations.json?v='+v).then(r=>r.ok?r.json():[]).catch(()=>[])),
+  ver.then(v=>fetch('states.json?v='+v).then(r=>r.ok?r.json():[]).catch(()=>[])),
+  geo
+]).then(([D,L,M])=>{
+  // where each artist is: locations.json first, then the older states.json
+  const loc={};
+  (Array.isArray(M)?M:[]).forEach(e=>{if(!e.state)return;const k=(igU(e.ig)||e.artist||'').toLowerCase();if(k)loc[k]={state:e.state,country:USA}});
+  (Array.isArray(L)?L:[]).forEach(e=>{const k=(igU(e.ig)||e.artist||'').toLowerCase();if(k)loc[k]=Object.assign({},loc[k]||{},e)});
+  const g={};
+  D.forEach(d=>{const key=(igU(d.ig)||d.a||('#'+d.n)).toLowerCase();
+    const a=g[key]||(g[key]={key,name:d.a,ig:igU(d.ig),genre:d.g,ph:d.ph,sp:d.sp,songs:[]});
+    if(!a.ph&&d.ph)a.ph=d.ph;
+    d.songs.forEach(s=>{if(s.l&&!a.songs.some(x=>x.l===s.l))a.songs.push({...s,ph:d.ph||a.ph})});
+    if(!a.loc)a.loc=loc[key]||loc[(d.a||'').toLowerCase()]||(d.country||d.city||d.state?{country:d.country,city:d.city,state:d.state}:null);
+  });
+  artists=Object.values(g).sort((a,b)=>a.name.localeCompare(b.name));
+  artists.forEach(place);
+  $('loading').remove();
+  buildGlobe();home();stats();searchList();
+}).catch(e=>{console.error(e);$('panel').innerHTML='<p class="empty">Could not load the artists. Try again in a moment.</p>'});
+
+function place(a){
+  const L=a.loc;if(!L){unplaced.push(a);return}
+  let st=toState(L.state);let c=country(L.country)||(st?C[USA]:null);
+  if(!c){unplaced.push(a);return}
+  if(c.name!==USA)st=null;
+  a.country=c;a.state=st;c.artists.push(a);if(st)st.artists.push(a);
+  const city=String(L.city||'').trim();
+  if(city){const k=norm(city);let ct=c.cities[k];
+    if(!ct){ct=c.cities[k]={kind:'city',name:city,country:c,state:st,lat:+L.lat,lng:+L.lng,artists:[]};allCities.push(ct)}
+    if(!isFinite(ct.lat)||!isFinite(ct.lng)||(!ct.lat&&!ct.lng)){if(isFinite(+L.lat)&&isFinite(+L.lng)&&(+L.lat||+L.lng)){ct.lat=+L.lat;ct.lng=+L.lng}}
+    ct.artists.push(a);a.city=ct;if(st)st.cities[k]=ct}
 }
+const live=()=>Object.values(C).filter(c=>c.artists.length).sort((a,b)=>b.artists.length-a.artists.length);
+const cityList=o=>Object.values(o.cities).sort((a,b)=>b.artists.length-a.artists.length);
+function stats(){const n=artists.length-unplaced.length,nc=live().length,ny=allCities.length;
+  $('stat').textContent=n?`${n} artists · ${plural(nc,'country').replace('countrys','countries')}`:`${artists.length} artists`}
+
+// ---------- globe ----------
+const el=$('globe');
+let G;try{G=new Globe(el,{animateIn:true})}catch(e){G=Globe()}
+if(!el.querySelector('canvas')&&typeof G==='function')G=G(el);
+G.backgroundColor('rgba(0,0,0,0)').width(innerWidth).height(innerHeight).showAtmosphere(true).atmosphereColor('#ffffff').atmosphereAltitude(0.12).showGraticules(true);
+try{const m=G.globeMaterial();m.color.set('#121212');if(m.emissive)m.emissive.set('#0c0c0c');if('shininess' in m)m.shininess=4}catch(e){}
+addEventListener('resize',()=>G.width(innerWidth).height(innerHeight));
+const worldPov=()=>({lat:22,lng:-20,altitude:innerWidth<760?3:2.3});
+G.pointOfView({lat:10,lng:30,altitude:3.6});setTimeout(()=>G.pointOfView(worldPov(),2200),300);
+let spin=true;try{const c=G.controls();c.autoRotate=true;c.autoRotateSpeed=.35;el.addEventListener('pointerdown',()=>{c.autoRotate=false;spin=false},{once:true})}catch(e){}
+const stopSpin=()=>{try{G.controls().autoRotate=false}catch(e){}};
+
+const objOf=f=>f.properties.st||f.properties.c||null;
+let maxC=1;
+function capColor(f){const o=objOf(f);if(!o)return 'rgba(201,195,186,.14)';
+  const inSel=sel&&(o===sel||(sel.kind==='city'&&(sel.state===o||(!sel.state&&sel.country===o)))||(sel.kind==='state'&&o===sel));
+  if(inSel)return 'rgba(239,236,231,.92)';
+  if(f===hover)return 'rgba(239,236,231,.6)';
+  const n=o.artists.length;if(!n)return 'rgba(201,195,186,.16)';
+  return `rgba(239,236,231,${(.26+.4*Math.sqrt(n/maxC)).toFixed(3)})`}
+function buildGlobe(){
+  maxC=Math.max(1,...live().map(c=>c.artists.length));
+  G.polygonsData([...land,...usStates])
+   .polygonAltitude(f=>{const o=objOf(f);return o&&o===sel?0.02:o&&o.artists.length?0.008:0.004})
+   .polygonCapColor(capColor).polygonSideColor(()=>'rgba(239,236,231,.08)')
+   .polygonStrokeColor(f=>{const o=objOf(f);return o&&o.artists.length?'rgba(239,236,231,.6)':'rgba(239,236,231,.18)'})
+   .polygonsTransitionDuration(250)
+   .polygonLabel(f=>{const o=objOf(f);if(!o)return'';const n=o.artists.length;return `<div class="tip">${esc(o.kind==='state'?o.name+', USA':o.name)}<i>${n?plural(n,'artist'):'—'}</i></div>`})
+   .onPolygonHover(f=>{hover=f&&objOf(f)?f:null;el.style.cursor=hover?'pointer':'';G.polygonCapColor(capColor)})
+   .onPolygonClick(f=>{const o=objOf(f);if(!o)return;if(o.kind==='state')pickState(o);else pickCountry(o)});
+  drawPins();
+}
+// pins: every city with coordinates, plus a marker for countries/states with artists but no mapped city yet
+function pins(){const out=[];
+  allCities.forEach(ct=>{if(isFinite(ct.lat)&&isFinite(ct.lng)&&(ct.lat||ct.lng))out.push(ct)});
+  live().forEach(c=>{const noCity=c.artists.filter(a=>!a.city||!out.includes(a.city));
+    if(c.name===USA){S.forEach(s=>{const n=s.artists.filter(a=>!a.city||!out.includes(a.city)).length;if(n)out.push({kind:'state',ref:s,name:s.name,lat:s.lat,lng:s.lng,artists:s.artists.filter(a=>!a.city||!out.includes(a.city))})});
+      const rest=noCity.filter(a=>!a.state);if(rest.length)out.push({kind:'country',ref:c,name:c.name,lat:c.lat,lng:c.lng,artists:rest})}
+    else if(noCity.length)out.push({kind:'country',ref:c,name:c.name,lat:c.lat,lng:c.lng,artists:noCity})});
+  return out}
+function drawPins(){const P=pins();const max=Math.max(1,...P.map(p=>p.artists.length));
+  G.pointsData(P).pointLat('lat').pointLng('lng')
+   .pointColor(p=>(p===sel||p.ref===sel)?'#ffffff':'#f3efe8')
+   .pointAltitude(p=>0.02+0.2*p.artists.length/max)
+   .pointRadius(p=>(p.kind==='city'?0.18:0.28)+0.45*Math.sqrt(p.artists.length/max))
+   .pointsMerge(false).pointsTransitionDuration(600)
+   .pointLabel(p=>`<div class="tip">${esc(p.kind==='city'?p.name+', '+(p.state?p.state.code:p.country.name):p.name)}<i>${plural(p.artists.length,'artist')}</i></div>`)
+   .onPointClick(p=>p.kind==='city'?pickCity(p):p.kind==='state'?pickState(p.ref):pickCountry(p.ref));
+  G.ringsData(P).ringLat('lat').ringLng('lng').ringColor(()=>t=>`rgba(255,255,255,${(1-t)*.8})`)
+   .ringMaxRadius(p=>1+2.2*Math.sqrt(p.artists.length/max)).ringPropagationSpeed(1.4).ringRepeatPeriod(()=>1300+Math.random()*900);
+}
+function refresh(){G.polygonCapColor(capColor).polygonAltitude(G.polygonAltitude());if(G.pointsData().length)G.pointColor(G.pointColor())}
+const fly=(lat,lng,alt)=>{stopSpin();G.pointOfView({lat,lng,altitude:alt},1300)};
 
 // ---------- panel ----------
 const row=(a,i)=>`<div class="row" data-a="${i}">${a.ph?`<img src="${esc(a.ph)}" alt="" loading="lazy">`:'<div class="noimg"></div>'}
-  <div><b>${esc(a.name)}</b><small>${esc(a.genre||'')}${a.ig?` · <a href="https://instagram.com/${esc(a.ig)}" target="_blank" rel="noopener">@${esc(a.ig)}</a>`:''}${a.sp?` · <a href="${esc(a.sp)}" target="_blank" rel="noopener">Stream</a>`:''}</small></div>
+  <div><b>${esc(a.name)}</b><small>${esc([a.city&&a.city.name,a.state&&a.state.code,a.country&&a.country.name!==USA?a.country.name:''].filter(Boolean).join(', ')||a.genre||'')}${a.ig?` · <a href="https://instagram.com/${esc(a.ig)}" target="_blank" rel="noopener">@${esc(a.ig)}</a>`:''}${a.sp?` · <a href="${esc(a.sp)}" target="_blank" rel="noopener">Stream</a>`:''}</small></div>
   <button class="go" aria-label="Play ${esc(a.name)}" ${a.songs.length?'':'disabled'}>▶</button></div>`;
-let shown=[];
-function list(title,kicker,sub,arr,withPlay){
-  shown=arr;
-  $('panel').innerHTML=`<div class="ph"><div class="k">${kicker}</div><h2>${esc(title)}</h2><div class="s">${sub}</div>
-    <div class="acts">${withPlay?`<button class="btn" id="playSt" ${arr.some(a=>a.songs.length)?'':'disabled'}>▶ Play all</button>`:''}<button class="btn ghost" id="toHome">All states</button></div></div>
-    <div class="pl">${arr.length?arr.map(row).join(''):`<p class="empty">No artists from ${esc(title)} yet. Spin the globe to find another state.</p>`}</div>`;
-  $('toHome').onclick=()=>{sel=null;refresh();home();G.pointOfView(startPov(),1200)};
-  const p=$('playSt');if(p)p.onclick=()=>playList(arr,0);
+const chips=(arr,cls,attr)=>arr.length?`<div class="chips">${arr.map(o=>`<button data-${attr}="${esc(o.code||norm(o.name))}" class="${o===sel?'on':''}">${esc(o.name)}<small>${o.artists.length}</small></button>`).join('')}</div>`:'';
+function view(o){
+  shown=o.artists;
+  const kick=o.kind==='city'?`City · ${esc(o.state?o.state.name:o.country.name)}`:o.kind==='state'?'State · USA':'Country';
+  const cities=o.kind==='city'?[]:cityList(o);
+  const sts=o.kind==='country'&&o.name===USA?S.filter(s=>s.artists.length).sort((a,b)=>b.artists.length-a.artists.length):[];
+  const subBits=[plural(o.artists.length,'artist')];if(sts.length)subBits.push(plural(sts.length,'state'));if(cities.length)subBits.push(cities.length===1?'1 city':cities.length+' cities');
+  const up=o.kind==='city'?(o.state||o.country):o.kind==='state'?C[USA]:null;
+  $('panel').innerHTML=`<div class="ph"><div class="k">${kick}</div><h2>${esc(o.name===USA?'United States':o.name)} +</h2><div class="s">${subBits.join(' · ')}</div>
+    <div class="acts"><button class="btn" id="playAll" ${o.artists.some(a=>a.songs.length)?'':'disabled'}>▶ Play all</button>${up?`<button class="btn ghost" id="up">‹ ${esc(up.name===USA?'United States':up.name)}</button>`:''}<button class="btn ghost" id="toHome">World</button></div></div>
+    <div class="pl">${sts.length?'<div class="sub">States</div>'+chips(sts,'','st'):''}${cities.length?'<div class="sub">Cities</div>'+chips(cities,'','city'):''}
+    ${o.artists.length?(sts.length||cities.length?'<div class="sub">Artists</div>':'')+o.artists.map(row).join(''):`<p class="empty">No artists from ${esc(o.name)} yet. Spin the globe to find another place.</p>`}</div>`;
+  $('toHome').onclick=goHome;const u=$('up');if(u)u.onclick=()=>up.kind==='state'?pickState(up):pickCountry(up);
+  $('playAll').onclick=()=>playList(o.artists,0);
+  $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>pickState(stCode[b.dataset.st]));
+  $('panel').querySelectorAll('[data-city]').forEach(b=>b.onclick=()=>pickCity(o.cities[b.dataset.city]));
   markPlaying();
 }
 function home(){
-  shown=[];
-  const live=S.filter(s=>s.artists.length).sort((a,b)=>b.artists.length-a.artists.length);
-  $('panel').innerHTML=`<div class="ph"><div class="k">Discover</div><h2>Artists across the map</h2>
-    <div class="s">${live.length?'Tap a glowing state to hear the independent artists who call it home.':'Artists are being pinned to the map. Check back soon, or browse everyone below.'}</div>
-    <div class="acts">${unplaced.length?`<button class="btn ${live.length?'ghost':''}" id="seeUn">${live.length?'Not on the map yet':'Browse all artists'} (${unplaced.length})</button>`:''}</div></div>
-    <div class="pl">${live.length?`<div class="states">${live.map(s=>`<button data-st="${s.code}"><span>${esc(s.name)}</span><small>${s.artists.length}</small></button>`).join('')}</div>`:''}</div>`;
-  const u=$('seeUn');if(u)u.onclick=()=>list(live.length?'Not on the map yet':'All artists','Discover',`${unplaced.length} artists`,unplaced,true);
-  $('panel').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>pick(byCode[b.dataset.st]));
+  shown=[];const L=live(),n=artists.length-unplaced.length,mx=Math.max(1,...L.map(c=>c.artists.length));
+  $('panel').innerHTML=`<div class="ph"><div class="k">Global</div><h2>Artists around the world +</h2>
+    <div class="s">${L.length?'Countries glow brighter the more artists they have. Tap one to hear who calls it home.':'Artists are being pinned to the globe. Check back soon, or browse everyone below.'}</div>
+    ${L.length?`<div class="stats"><div><b>${n}</b>Artists</div><div><b>${L.length}</b>${L.length===1?'Country':'Countries'}</div><div><b>${allCities.length}</b>${allCities.length===1?'City':'Cities'}</div></div>`:''}
+    <div class="acts">${unplaced.length?`<button class="btn ${L.length?'ghost':''}" id="seeUn">${L.length?'Not on the globe yet':'Browse all artists'} (${unplaced.length})</button>`:''}<a class="btn ghost" href="${PIN_URL}" target="_blank" rel="noopener" style="text-decoration:none">Get on the globe +</a></div></div>
+    <div class="pl">${L.length?'<div class="sub">Top countries</div>'+L.map((c,i)=>`<button class="rank" data-c="${esc(c.name)}"><i>${String(i+1).padStart(2,'0')}</i><span>${esc(c.name===USA?'United States':c.name)}<div class="bar"><span style="width:${(100*c.artists.length/mx).toFixed(1)}%"></span></div></span><small>${c.artists.length}</small></button>`).join(''):''}</div>`;
+  const u=$('seeUn');if(u)u.onclick=()=>{shown=unplaced;$('panel').innerHTML=`<div class="ph"><div class="k">Global</div><h2>${L.length?'Not on the globe yet':'All artists'}</h2><div class="s">${plural(unplaced.length,'artist')}</div><div class="acts"><button class="btn" id="playAll">▶ Play all</button><button class="btn ghost" id="toHome">World</button></div></div><div class="pl">${unplaced.map(row).join('')}</div>`;$('toHome').onclick=goHome;$('playAll').onclick=()=>playList(unplaced,0);markPlaying()};
+  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>pickCountry(C[b.dataset.c]));
 }
-function pick(st){
-  sel=st;refresh();
-  G.pointOfView({lat:st.lat,lng:st.lng,altitude:innerWidth<760?1.3:0.95},1200);
-  list(st.name,`State · ${st.code}`,`${st.artists.length} artist${st.artists.length===1?'':'s'}`,st.artists,true);
-  $('jump').value=st.code;
-}
-function refresh(){G.polygonCapColor(capColor).polygonAltitude(G.polygonAltitude());if(G.pointsData().length)G.pointColor(G.pointColor())}
-$('jump').onchange=e=>{const s=byCode[e.target.value];if(s)pick(s)};
-$('panel').addEventListener('click',e=>{
-  if(e.target.closest('a'))return;
-  const r=e.target.closest('.row');if(!r)return;
-  const a=shown[+r.dataset.a];if(a&&a.songs.length)playList([a],0);
-});
+function goHome(){sel=null;refresh();home();fly(worldPov().lat,worldPov().lng,worldPov().altitude)}
+function pickCountry(c){sel=c;refresh();drawPins();const big=['Russia','Canada',USA,'China','Brazil','Australia'].includes(c.name);fly(c.lat,c.lng,innerWidth<760?(big?2:1.4):(big?1.5:0.9));view(c)}
+function pickState(s){sel=s;refresh();drawPins();fly(s.lat,s.lng,innerWidth<760?1.2:0.85);view(s)}
+function pickCity(ct){sel=ct;refresh();drawPins();if(isFinite(ct.lat)&&(ct.lat||ct.lng))fly(ct.lat,ct.lng,innerWidth<760?.9:.6);else if(ct.state)fly(ct.state.lat,ct.state.lng,.85);else fly(ct.country.lat,ct.country.lng,1);view(ct)}
+$('panel').addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('.row');if(!r)return;const a=shown[+r.dataset.a];if(a&&a.songs.length)playList([a],0)});
+
+// ---------- search ----------
+function searchList(){const opts=[];
+  Object.values(C).sort((a,b)=>a.name.localeCompare(b.name)).forEach(c=>opts.push(c.name===USA?'United States':c.name));
+  S.forEach(s=>opts.push(s.name+', USA'));
+  allCities.forEach(ct=>opts.push(ct.name+', '+(ct.state?ct.state.code:ct.country.name)));
+  artists.forEach(a=>opts.push(a.name));
+  $('ql').innerHTML=[...new Set(opts)].map(o=>`<option value="${esc(o)}">`).join('')}
+function go(v){const q=norm(v);if(!q)return false;
+  if(q==='united states')return pickCountry(C[USA]),true;
+  const c=country(v);if(c)return pickCountry(c),true;
+  const st=toState(v.replace(/,\s*usa$/i,''));if(st)return pickState(st),true;
+  const ct=allCities.find(x=>norm(x.name+' '+(x.state?x.state.code:x.country.name))===q||norm(x.name)===q.split(' ')[0]&&q.startsWith(norm(x.name)));if(ct)return pickCity(ct),true;
+  const a=artists.find(x=>norm(x.name)===q)||artists.find(x=>norm(x.name).includes(q));
+  if(a){if(a.city)pickCity(a.city);else if(a.state)pickState(a.state);else if(a.country)pickCountry(a.country);else{shown=[a];$('panel').innerHTML=`<div class="ph"><div class="k">Artist</div><h2>${esc(a.name)}</h2><div class="s">Not on the globe yet</div><div class="acts"><button class="btn ghost" id="toHome">World</button></div></div><div class="pl">${row(a,0)}</div>`;$('toHome').onclick=goHome}
+    if(a.songs.length)playList([a],0);return true}
+  return false}
+$('q').addEventListener('change',e=>{if(go(e.target.value))e.target.blur()});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&go(e.target.value))e.target.blur()});
 
 // ---------- player ----------
 const au=$('au');
@@ -248,7 +334,8 @@ function playAt(k){
   au.src=t.s.l;au.play().catch(()=>{});
   const ni=$('nowImg');if(t.s.ph||t.a.ph){ni.src=t.s.ph||t.a.ph;ni.hidden=false}else ni.hidden=true;
   $('nowT').textContent=`${t.a.name} — ${nice(t.s.f)}`;
-  $('nowS').textContent=[t.a.state?t.a.state.name:'',t.s.st?t.s.st.split(' - ')[0]:''].filter(Boolean).join(' · ')||'60-second preview';
+  const where=[t.a.city&&t.a.city.name,t.a.state&&t.a.state.code,t.a.country&&t.a.country.name!==USA?t.a.country.name:''].filter(Boolean).join(', ');
+  $('nowS').textContent=[where,t.s.st?t.s.st.split(' - ')[0]:''].filter(Boolean).join(' · ')||'60-second preview';
   markPlaying();
 }
 function markPlaying(){const cur=queue[qi];$('panel').querySelectorAll('.row').forEach(r=>{const a=shown[+r.dataset.a];r.classList.toggle('on',!!(cur&&a===cur.a))})}
