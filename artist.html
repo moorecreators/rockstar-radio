@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARTISTS + · Moore Creators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&family=Oxanium:wght@400;500;600&family=VT323&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e7e3dd;--bg2:#dcd7cf;--panel:#efece7;--ink:#121212;--mute:#5f5a53;--line:rgba(18,18,18,.12);--line2:rgba(18,18,18,.22);
+--ft:"Microgramma D Extended","microgramma-extended",Michroma,"Eurostile Extended",sans-serif;--fs:Oxanium,"Share Tech",system-ui,sans-serif;--fm:"VCR OSD Mono",VT323,ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fs);padding:16px 16px 120px}
+button,input,select{font:inherit;color:inherit}a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto}
+.hud{display:flex;justify-content:space-between;gap:16px;font:15px/1.45 var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.hud b{color:var(--ink);font-weight:400}.hud .r{text-align:right}
+.btn{display:inline-block;background:var(--ink);color:var(--panel);border:1px solid var(--ink);border-radius:999px;font:400 11px/1 var(--ft);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;padding:13px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.ghost:hover{background:var(--ink);color:var(--panel)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 36px}
+h1{font:400 clamp(24px,4.6vw,58px)/1.1 var(--ft);margin:0;overflow-wrap:anywhere;text-transform:uppercase}
+h2{font:400 clamp(16px,1.8vw,22px)/1.2 var(--ft);margin:0;text-transform:uppercase}
+.sec{border-top:1px solid var(--line2);margin-top:48px;padding-top:22px}
+.meta{font:18px/1.35 var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:14px 0 0}
+/* one artist */
+.hero{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:40px;align-items:end}
+.pic{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:repeating-linear-gradient(45deg,var(--bg2) 0 8px,var(--bg) 8px 16px)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.song{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:14px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line)}
+.song.on{background:var(--bg2)}
+.song b{display:block;font-weight:600;overflow-wrap:anywhere}.song small{display:block;color:var(--mute);font-size:13.5px}
+.rd{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:transparent;cursor:pointer}
+.song.on .rd.go{background:var(--ink);color:var(--panel)}.rd.star{border-color:transparent;font-size:20px}.rd[disabled]{opacity:.35;cursor:default}
+/* all artists */
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 22px}
+.tools input,.tools select{height:44px;background:var(--panel);border:1px solid var(--line2);border-radius:999px;padding:0 18px;font-size:16px}
+.tools input{flex:1 1 260px}.tools select{flex:0 1 240px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 16px;margin-top:22px}
+.card{text-decoration:none;display:block}.card .pic{margin-bottom:10px}.card:hover .pic{outline:2px solid var(--ink);outline-offset:3px}
+.card b{display:block;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.card small{color:var(--mute);font-size:13.5px}
+.more{margin-top:34px;text-align:center}
+/* player */
+.player{position:fixed;z-index:5;left:16px;right:16px;bottom:16px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:10px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center}
+.player b,.player span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player span{color:var(--mute);font-size:13.5px}
+.player audio{width:100%;height:40px}
+@media(max-width:760px){body{padding:12px 12px 110px}.hero{grid-template-columns:1fr;gap:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player{left:8px;right:8px;bottom:8px;grid-template-columns:auto minmax(0,1fr)}.player audio{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud"><div><b>MOORE CREATORS +</b><br>// ARTISTS</div><div class="r"><b>SECTOR 04</b> / 09<br>MUSIC</div></div>
+  <nav class="nav"><a class="btn ghost" href="./">‹ Radio</a><a class="btn ghost" href="discover.html">Global</a><a class="btn ghost" id="all" href="artist.html" hidden>All artists</a></nav>
+  <main id="app"><p class="meta">Loading artists…</p></main>
+</div>
+<div class="player" id="player" hidden>
+  <button class="rd" id="pp" aria-label="Play or pause">▶</button><div><b id="nowT"></b><span id="nowS"></span></div><audio id="au" controls preload="none"></audio>
+</div>
+<script>
+{
+const COLLAB='https://moorecreators.com/collab';   // where an artist asks to update their page
+const PAGE=60;                                     // artists shown before "Show more"
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice=f=>{try{f=decodeURIComponent(f)}catch(e){}return String(f).replace(/\.[^.]+$/,'').replace(/_/g,' ').trim()};
+const igU=v=>{v=String(v||'').trim();const m=v.match(/instagram\.com\/([A-Za-z0-9._]{1,30})/i);if(m)v=m[1];v=v.replace(/^@+/,'').replace(/[\/?#].*$/,'').trim();return /^[A-Za-z0-9._]{1,30}$/.test(v)?v:''};
+const url=v=>{try{const u=new URL(String(v||'').trim());return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const link=a=>'artist.html?a='+encodeURIComponent(a.key);
+const songs=n=>n+(n===1?' song':' songs');
+const pic=(a,lazy)=>a.ph?`<img class="pic" src="${esc(a.ph)}" alt="${esc(a.name)}"${lazy?' loading="lazy" decoding="async"':''}>`:'<div class="pic"></div>';
+const card=a=>`<a class="card" href="${esc(link(a))}">${pic(a,1)}<b>${esc(a.name)}</b><small>${esc(a.genre||songs(a.songs.length))}</small></a>`;
+// same saved playlist as the radio page
+const marks=()=>{try{return JSON.parse(localStorage.getItem('rr_marks')||'{}')}catch(e){return {}}};
+const starred=id=>!!(marks().songs||{})[id];
+const toggle=id=>{const m=marks();m.songs=m.songs||{};if(m.songs[id])delete m.songs[id];else m.songs[id]=Date.now();try{localStorage.setItem('rr_marks',JSON.stringify(m))}catch(e){}};
+
+fetch('version.json?n='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>j.v).catch(()=>Date.now())
+.then(v=>fetch('data.json?v='+v)).then(r=>r.json()).then(D=>{
+  const g={};
+  D.forEach(d=>{const key=(igU(d.ig)||String(d.a||'').trim()||'#'+d.n).toLowerCase();
+    const a=g[key]||(g[key]={key,name:String(d.a||'').trim()||'@'+igU(d.ig),ig:igU(d.ig),genre:d.g,ph:'',sp:'',songs:[]});
+    a.ph=a.ph||d.ph;a.sp=a.sp||url(d.sp);
+    d.songs.forEach((s,i)=>{const t=nice(s.f);if(!t)return;const was=a.songs.find(x=>norm(x.t)===norm(t));if(was){if(!was.l&&s.l){was.l=s.l;was.id=d.n+'-'+i}}else a.songs.push({id:d.n+'-'+i,t,l:s.l||'',st:String(s.st||'').split(' - ')[0]})})});
+  const A=Object.values(g).sort((a,b)=>a.name.localeCompare(b.name));
+  const k=new URLSearchParams(location.search).get('a');
+  if(!k)return every(A);
+  $('all').hidden=false;
+  const a=g[k.toLowerCase()];
+  if(a)one(a,A);else $('app').innerHTML='<h1>Artist not found</h1><p class="meta">That link doesn’t match anyone in the radio.</p><div class="acts"><a class="btn" href="artist.html">See all artists</a></div>';
+}).catch(()=>{$('app').innerHTML='<p class="meta">Could not load the artists. Try again in a moment.</p>'});
+
+function one(a,A){
+  document.title=a.name+' · Moore Creators';
+  const i=A.indexOf(a),like=[...A.slice(i+1),...A.slice(0,i)].filter(x=>x.genre===a.genre&&x.ph).slice(0,6);
+  $('app').innerHTML=`<section class="hero">${pic(a)}<div><h1>${esc(a.name)} +</h1><p class="meta">${esc([a.genre,songs(a.songs.length)].filter(Boolean).join(' · '))}</p>
+   <div class="acts"><button class="btn" id="playAll"${a.songs.some(s=>s.l)?'':' disabled'}>▶ Play</button>${a.sp?`<a class="btn ghost" href="${esc(a.sp)}" target="_blank" rel="noopener">Stream ↗</a>`:''}${a.ig?`<a class="btn ghost" href="https://instagram.com/${esc(a.ig)}" target="_blank" rel="noopener">Instagram ↗</a>`:''}<button class="btn ghost" id="share">Copy link</button></div></div></section>
+   <section class="sec"><h2>Songs +</h2><div id="songs">${a.songs.map((s,n)=>`<div class="song" data-n="${n}"><button class="rd go" aria-label="Play ${esc(s.t)}"${s.l?'':' disabled'}>▶</button><div><b>${esc(s.t)}</b><small>${esc([s.st,s.l?'60-second preview':'Preview coming soon'].filter(Boolean).join(' · '))}</small></div><button class="rd star" data-id="${s.id}" aria-label="Add ${esc(s.t)} to my playlist" aria-pressed="${starred(s.id)}">${starred(s.id)?'★':'☆'}</button></div>`).join('')||'<p class="meta">Previews coming soon.</p>'}</div></section>
+   ${like.length?`<section class="sec"><h2>More ${esc(a.genre)} +</h2><div class="grid">${like.map(card).join('')}</div></section>`:''}
+   <section class="sec"><h2>Is this you? +</h2><p>Send us your bio, videos or new music and we’ll add it to your page.</p><a class="btn" href="${COLLAB}" target="_blank" rel="noopener">Update my page</a></section>`;
+  const au=$('au');let q=-1;
+  const paint=()=>{document.querySelectorAll('.song').forEach((r,n)=>{r.classList.toggle('on',n===q);r.querySelector('.go').textContent=n===q&&!au.paused?'❚❚':'▶'});$('pp').textContent=au.paused?'▶':'❚❚'};
+  const play=n=>{while(n<a.songs.length&&!a.songs[n].l)n++;if(n>=a.songs.length)return paint();q=n;const s=a.songs[n];$('player').hidden=false;$('nowT').textContent=s.t;$('nowS').textContent=a.name;au.src=s.l;au.play().catch(()=>{})};
+  const flip=()=>au.paused?au.play().catch(()=>{}):au.pause();
+  au.onplay=au.onpause=paint;au.onended=()=>play(q+1);au.onerror=()=>{if(q>=0)$('nowS').textContent='This preview would not load.'};
+  $('pp').onclick=flip;$('playAll').onclick=()=>play(0);
+  $('songs').onclick=e=>{const st=e.target.closest('.star');if(st){toggle(st.dataset.id);const on=starred(st.dataset.id);st.textContent=on?'★':'☆';st.setAttribute('aria-pressed',on);return}
+    const b=e.target.closest('.go');if(b){const n=+b.closest('.song').dataset.n;n===q?flip():play(n)}};
+  $('share').onclick=async()=>{let t='Link copied';try{await navigator.clipboard.writeText(location.href)}catch(e){t='Copy blocked'}$('share').textContent=t;setTimeout(()=>$('share').textContent='Copy link',2000)};
+}
+
+function every(A){
+  const gs=[...new Set(A.map(a=>a.genre).filter(Boolean))].sort();let n=PAGE;
+  $('app').innerHTML=`<h1>Artists +</h1><div class="tools"><input id="q" type="search" placeholder="Search an artist or song" aria-label="Search an artist or song"><select id="g" aria-label="Genre"><option value="">All genres</option>${gs.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><p class="meta" id="c" aria-live="polite"></p><div class="grid" id="grid"></div><div class="more"><button class="btn ghost" id="more">Show more</button></div>`;
+  const draw=()=>{const q=norm($('q').value.trim()),ge=$('g').value;
+    const L=A.filter(a=>(!ge||a.genre===ge)&&(!q||norm([a.name,a.ig,...a.songs.map(s=>s.t)].join(' ')).includes(q)));
+    $('c').textContent=L.length?L.length+(L.length===1?' artist':' artists'):'No artists match. Try another name or genre.';
+    $('grid').innerHTML=L.slice(0,n).map(card).join('');$('more').hidden=L.length<=n};
+  $('q').oninput=$('g').oninput=()=>{n=PAGE;draw()};$('more').onclick=()=>{n+=PAGE;draw()};draw();
+}
+}
+</script>
+</body>
+</html>

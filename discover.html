@@ -271,7 +271,7 @@ const fly=(lat,lng,alt)=>{stopSpin();G.pointOfView({lat,lng,altitude:alt},1300)}
 
 // ---------- panel ----------
 const row=(a,i)=>`<div class="row" data-a="${i}">${a.ph?`<img src="${esc(a.ph)}" alt="" loading="lazy">`:'<div class="noimg"></div>'}
-  <div><b>${esc(a.name)}</b><small>${esc([a.city&&a.city.name,a.state&&a.state.code,a.country&&a.country.name!==USA?a.country.name:''].filter(Boolean).join(', ')||a.genre||'')}${a.ig?` · <a href="https://instagram.com/${esc(a.ig)}" target="_blank" rel="noopener">@${esc(a.ig)}</a>`:''}${a.sp?` · <a href="${esc(a.sp)}" target="_blank" rel="noopener">Stream</a>`:''}</small></div>
+  <div><b><a href="artist.html?a=${encodeURIComponent(a.key)}" style="text-decoration:none">${esc(a.name)}</a></b><small>${esc([a.city&&a.city.name,a.state&&a.state.code,a.country&&a.country.name!==USA?a.country.name:''].filter(Boolean).join(', ')||a.genre||'')}${a.ig?` · <a href="https://instagram.com/${esc(a.ig)}" target="_blank" rel="noopener">@${esc(a.ig)}</a>`:''}${a.sp?` · <a href="${esc(a.sp)}" target="_blank" rel="noopener">Stream</a>`:''}</small></div>
   <button class="go" aria-label="Play ${esc(a.name)}" ${a.songs.length?'':'disabled'}>▶</button></div>`;
 const chips=(arr,cls,attr)=>arr.length?`<div class="chips">${arr.map(o=>`<button data-${attr}="${esc(o.code||norm(o.name))}" class="${o===sel?'on':''}">${esc(o.name)}<small>${o.artists.length}</small></button>`).join('')}</div>`:'';
 function view(o){

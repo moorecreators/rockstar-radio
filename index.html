@@ -342,7 +342,7 @@ footer{font-family:var(--fm);letter-spacing:.06em}
 footer .sym{filter:invert(1)}
 .err{color:var(--mute)}
 </style>
-<style>.lib #discoverBtn{display:flex;align-items:center;margin:8px 10px 0;min-height:48px;border-radius:10px;padding:10px 14px;text-align:left;text-decoration:none;border-color:var(--line2)!important}@media(max-width:760px){.lib #discoverBtn{margin:8px 12px 0;min-height:40px;padding:12px 14px}}</style>
+<style>.lib #discoverBtn,.lib #artistsBtn{display:flex;align-items:center;margin:8px 10px 0;min-height:48px;border-radius:10px;padding:10px 14px;text-align:left;text-decoration:none;border-color:var(--line2)!important}@media(max-width:760px){.lib #discoverBtn,.lib #artistsBtn{margin:8px 12px 0;min-height:40px;padding:12px 14px}}</style>
 </head>
 <body>
 <div class="shell">
@@ -350,10 +350,11 @@ footer .sym{filter:invert(1)}
   <div class="lt">Your Library</div>
   <button class="btn ghost pl" id="plBtn">★ My playlist (0)</button>
   <a class="btn ghost pl" id="discoverBtn" href="discover.html">◎ Discover by state</a>
+  <a class="btn ghost pl" id="artistsBtn" href="artist.html">+ All artists</a>
   <div class="ls">Stations</div>
   <div class="dialw" id="dialw"><button class="dnav l" id="dl" aria-label="Previous stations">‹</button><nav class="dial" id="dial"></nav><button class="dnav r" id="dr" aria-label="More stations">›</button></div>
 </aside>
-<div class="mainx" id="mainx"><div class="mc-tick"><div class="mc-tr"><span>+ Radio submissions close Dec 18, 2026</span><span>+ 519 submissions · 960 previews · 20 stations</span><span>+ Tap ☆ to build your playlist</span><span>+ 60-second previews · stream the full song on Spotify / Apple</span><span>+ A platform for artists to stand on</span><span>+ Radio submissions close Dec 18, 2026</span><span>+ 519 submissions · 960 previews · 20 stations</span><span>+ Tap ☆ to build your playlist</span><span>+ 60-second previews · stream the full song on Spotify / Apple</span><span>+ A platform for artists to stand on</span></div></div>
+<div class="mainx" id="mainx"><div class="mc-tick"><div class="mc-tr"><span>+ Radio submissions close Dec 18, 2026</span><span>+ 549 submissions · 960 previews · 20 stations</span><span>+ Tap ☆ to build your playlist</span><span>+ 60-second previews · stream the full song on Spotify / Apple</span><span>+ A platform for artists to stand on</span><span>+ Radio submissions close Dec 18, 2026</span><span>+ 549 submissions · 960 previews · 20 stations</span><span>+ Tap ☆ to build your playlist</span><span>+ 60-second previews · stream the full song on Spotify / Apple</span><span>+ A platform for artists to stand on</span></div></div>
 <header>
 <div class="mc-hud"><div><b>MOORE CREATORS +</b><br>// RADIO</div><div><b>SECTOR 04</b> / 09<br>MUSIC · SIGNAL LIVE</div></div>  <div class="brand"><h1 class="logo mr" role="img" aria-label="Moore Radio"></h1></div>
   <div class="kicker">ROCKSTAR RADIO SUBMISSIONS<i class="sym"></i></div>
@@ -453,7 +454,7 @@ function render(){
   const cur=queue[qi];
   $('list').innerHTML=v.length?v.map(d=>{const m=mark(d.n);return `<article class="card${cur&&cur.d.n===d.n?' playing':''}" id="c${d.n}">
    ${d.ph?`<img class="ph phimg" src="${d.ph}" alt="${esc(d.a)}" loading="lazy" decoding="async">`:'<div class="ph phs"></div>'}
-   <div><div class="nm">#${d.n} · ${esc(d.a)}</div>
+   <div><div class="nm">#${d.n} · <a href="artist.html?a=${encodeURIComponent((igU(d.ig)||String(d.a||'').trim()||'#'+d.n).toLowerCase())}" style="color:inherit;text-decoration:none">${esc(d.a)}</a></div>
    <div class="meta">${esc(d.t)}</div>
    <div><span class="tag">${esc(d.g)}</span>${d.k>1?`<span class="tag dup">Submitted ${d.k}×</span>`:''}${d.sp?`<a class="tag" href="${esc(d.sp)}" target="_blank" rel="noopener">Spotify / Apple ↗</a>`:''}${igU(d.ig)?`<a class="tag ig" href="https://instagram.com/${igU(d.ig)}" target="_blank" rel="noopener">Instagram @${esc(igU(d.ig))} ↗</a>`:''}</div>
    ${d.songs.map((s,i)=>{const ok=s.u&&AUD.test(s.f);return `<div class="song">${`<button class="sstar${isS(d.n+'-'+i)?' on':''}" data-ss="${d.n}-${i}" aria-label="Star this song" title="Add to my playlist">${isS(d.n+'-'+i)?'★':'☆'}</button>`}${s.l?`<button class="play" data-n="${d.n}" data-i="${i}" aria-label="Play preview">▶</button>`:'<span class="play off" title="Preview coming soon">▶</span>'}<span class="fn">${esc(nice(s.f))}</span><span class="st">${esc(s.st)}</span>${s.l?'<span class="live">preview</span>':(ok?'<span class="st">coming soon</span>':'')}${!ok?`<span class="err">${s.u?'not an audio file':'no file link'}</span>`:''}</div>`}).join('')}
